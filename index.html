@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인공지능 기초 무제한 문제</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 설계: 책상 위에 놓인 내신 시험지와 OMR 답안지. 종이·먹 두 가지로 조용하게 두고, 채점만 빨간 색연필로 한다. */
+:root{--desk:#e8ebee;--paper:#fdfdfc;--ink:#191b1f;--sub:#59616c;--rule:#c4cad2;--soft:#f0f2f4;--omr:#d4526b;--omr-bg:#fdf2f4;--pen:#d5262d;--mark:#15171a;
+ --disp:'Hahmlet','Noto Serif KR','Nanum Myeongjo',serif;--body:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--desk:#121417;--paper:#1c1f24;--ink:#eceef1;--sub:#a1a9b4;--rule:#3c424b;--soft:#262b32;--omr:#ea8a9c;--omr-bg:#2a1f23;--pen:#ff6b71;--mark:#f4f5f7;color-scheme:dark}}
+:root[data-theme="dark"]{--desk:#121417;--paper:#1c1f24;--ink:#eceef1;--sub:#a1a9b4;--rule:#3c424b;--soft:#262b32;--omr:#ea8a9c;--omr-bg:#2a1f23;--pen:#ff6b71;--mark:#f4f5f7;color-scheme:dark}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 16px/1.6 var(--body);word-break:keep-all;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+*{box-sizing:border-box}
+#app{max-width:920px;margin:0 auto;padding:14px 16px 72px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--omr);outline-offset:2px}
+a{color:inherit;text-underline-offset:3px}
+.sheet{background:var(--paper);border:1px solid var(--rule);padding:26px clamp(16px,4.5vw,40px) 28px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.row.sp{justify-content:space-between}
+.btn{background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:10px 18px;border-radius:5px;font-weight:600;font-size:.95rem;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--rule)}
+.btn.ghost:hover:not(:disabled){border-color:var(--ink)}
+.btn.sm{padding:6px 12px;font-size:.85rem}
+.btn:disabled{opacity:.35;cursor:default}
+.lnk{background:none;border:0;color:var(--sub);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 2px;font-size:.9rem}
+.hint{color:var(--sub);font-size:.86rem;margin:4px 0}
+.hint.err{color:var(--pen);font-weight:600}
+.empty{color:var(--sub);margin:10px 0}
+
+/* 표지 */
+.cover{background:var(--paper);border:1px solid var(--ink);border-top:5px double var(--ink);padding:22px clamp(16px,4.5vw,40px) 6px}
+.cv-k{margin:0;font-size:.82rem;letter-spacing:.06em;color:var(--sub)}
+.cover h1{font:800 clamp(1.75rem,6vw,2.7rem)/1.2 var(--disp);letter-spacing:-.02em;margin:10px 0 18px;text-wrap:balance}
+.circ{position:relative;display:inline-block;padding:0 .12em}
+.circ .mk{left:-8%;top:-16%;width:116%;height:136%;overflow:visible}
+.cv-meta{margin:0;border-top:1px solid var(--ink)}
+.cv-meta div{display:grid;grid-template-columns:4rem 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.cv-meta div:last-child{border-bottom:0}
+.cv-meta dt{font-size:.82rem;color:var(--sub);padding-top:.1em}
+.cv-meta dd{margin:0}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
+.mode{text-align:left;background:var(--paper);border:1px solid var(--rule);padding:16px 18px;cursor:pointer;display:grid;gap:5px;align-content:start}
+.mode.main{grid-column:1/-1;border:1.5px solid var(--ink);padding:20px 18px}
+.mode b{font:800 1.2rem var(--disp)}
+.mode.main b{font-size:1.45rem}
+.mode small{color:var(--sub);font-size:.86rem;line-height:1.5}
+.mode:hover{border-color:var(--ink);background:var(--soft)}
+.sec h2{font:800 1.2rem var(--disp);border-bottom:1.5px solid var(--ink);padding-bottom:7px;margin:34px 0 10px}
+.sec h3{font-size:.86rem;font-weight:600;color:var(--sub);margin:20px 0 4px}
+.sec h3 span{color:var(--ink);font-family:var(--disp);font-weight:800;margin-right:4px}
+.notes,.arch,.wn,.memos,.exs{list-style:none;padding:0;margin:0}
+.notes li,.arch li{border-bottom:1px solid var(--rule)}
+.notes button,.arch button{display:grid;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:10px 6px;cursor:pointer}
+.notes button{grid-template-columns:minmax(0,1fr) 84px 10.5rem 6.4rem}
+.arch button{grid-template-columns:minmax(0,1fr) auto 3.6rem 6.4rem}
+.notes button:hover,.arch button:hover{background:var(--paper)}
+.nb{height:6px;background:var(--soft);border:1px solid var(--rule)}
+.nb i{display:block;height:100%;background:var(--ink)}
+.np,.nd,.arch span{font-size:.8rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.arch .sc{color:var(--ink);font:800 1rem var(--disp);text-align:right}
+.foot{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px;color:var(--sub);font-size:.84rem}
+.foot p{margin:0 0 6px;max-width:65ch}
+
+/* 연출: 붉은 가장자리가 맥박처럼 뛰고, 연속 정답 표시와 몇몇 요소가 떤다 */
+#glow{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;transition:opacity .6s;--beat:1.1s}
+#glow::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 78% 72% at 50% 46%,rgba(200,16,24,0) 56%,rgba(200,16,24,.56) 100%),linear-gradient(to top,rgba(255,60,8,.36),rgba(255,60,8,0) 36%);animation:beat var(--beat) ease-in-out infinite}
+@keyframes beat{0%,100%{opacity:.45}12%{opacity:1}24%{opacity:.6}36%{opacity:.95}62%{opacity:.45}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+@keyframes jit{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(var(--j),calc(var(--j)*-1)) rotate(calc(var(--jr)*-1))}40%{transform:translate(calc(var(--j)*-1),var(--j)) rotate(var(--jr))}60%{transform:translate(var(--j),var(--j)) rotate(calc(var(--jr)*-.4))}80%{transform:translate(calc(var(--j)*-1),calc(var(--j)*-.5)) rotate(calc(var(--jr)*.6))}100%{transform:translate(0,0) rotate(0)}}
+.stk{display:inline-block;font:800 .86rem var(--disp);color:var(--pen);border:1.5px solid var(--pen);border-radius:99px;padding:1px 11px;white-space:nowrap;font-variant-numeric:tabular-nums;--j:.5px;--jr:.5deg;--jd:.3s;animation:jit var(--jd) linear infinite}
+.stk.l2{background:var(--pen);color:var(--paper);--j:1px;--jr:1.2deg;--jd:.17s}
+.stk.l3{background:var(--pen);color:var(--paper);box-shadow:0 0 0 3px var(--desk),0 0 0 5px var(--pen);font-size:.95rem;--j:1.7px;--jr:2.2deg;--jd:.1s}
+.stk.pop{animation:pop .4s cubic-bezier(.2,1.6,.4,1),jit var(--jd) linear .4s infinite}
+@keyframes pop{from{transform:scale(1.6)}}
+body[data-heat="2"] .qno,body[data-heat="3"] .qno{--j:.6px;--jr:.8deg;animation:jit .21s linear infinite}
+body[data-heat="3"] .qno{--j:1.1px;--jr:1.5deg;animation-duration:.13s}
+body[data-heat="3"] .bar b,body[data-heat="3"] .pg{display:inline-block;--j:.7px;--jr:0deg;animation:jit .15s linear infinite}
+body[data-heat="2"] [data-a=next],body[data-heat="3"] [data-a=next]{--j:.5px;--jr:.3deg;animation:jit .2s linear infinite}
+body[data-heat="3"] [data-a=next]{--j:1px;--jr:.7deg;animation-duration:.12s}
+.sheet{position:relative}
+.sheet.hit{animation:hit .34s linear}
+@keyframes hit{0%{transform:translate(0,0)}14%{transform:translate(calc(var(--amp)*-1),calc(var(--amp)*.6))}28%{transform:translate(var(--amp),calc(var(--amp)*-.5))}44%{transform:translate(calc(var(--amp)*-.7),calc(var(--amp)*-.3))}60%{transform:translate(calc(var(--amp)*.5),calc(var(--amp)*.4))}80%{transform:translate(calc(var(--amp)*-.25),0)}100%{transform:translate(0,0)}}
+.stk.wait{visibility:hidden}
+.stamp{position:fixed;z-index:9;margin:0;pointer-events:none;animation:none;transform-origin:50% 50%;will-change:transform,opacity;box-shadow:0 0 0 1.5px var(--paper),0 0 0 2.6px var(--pen)}
+.stamp:not(.l2):not(.l3){background:var(--paper)}
+.stamp .sub{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 .64em/1 var(--disp);letter-spacing:0;transform-origin:50% 50%;will-change:transform,opacity}
+.stamp .sub.fast{top:100%;margin-top:.5em;color:var(--pen);background:var(--paper);border:.11em solid var(--pen);border-radius:.28em;padding:.24em .62em .2em;font-style:italic;box-shadow:0 0 0 .07em var(--paper)}
+.stamp .sub.praise{bottom:100%;margin-bottom:.62em;color:var(--paper);background:var(--mark);border-radius:.22em;padding:.26em .7em .24em;font-size:.72em;font-style:italic;box-shadow:0 0 0 .08em var(--paper)}
+.mk.no{left:-1.15rem;top:-1.05rem;width:4.5rem;height:4.5rem;stroke-width:4.6}
+.mk.no *{animation:draw .2s cubic-bezier(.45,0,.2,1) forwards}
+.mk.x{left:-.5rem;top:-.5rem;width:2.4rem;height:2.4rem;stroke-width:4.2}
+.mk.x *{animation:draw .15s cubic-bezier(.45,0,.2,1) .04s forwards}
+.mk.x path+path{animation-delay:.2s}
+.burnclip{position:fixed;left:0;width:100%;overflow:hidden;z-index:4;pointer-events:none}
+.burnov{position:absolute;pointer-events:none;will-change:transform;
+ -webkit-mask-image:linear-gradient(#000,#000),radial-gradient(ellipse 50% 100% at 50% 0,#000 97%,transparent 100%),radial-gradient(ellipse 50% 100% at 50% 0,#000 97%,transparent 100%),radial-gradient(ellipse 50% 100% at 50% 0,#000 97%,transparent 100%);
+ mask-image:linear-gradient(#000,#000),radial-gradient(ellipse 50% 100% at 50% 0,#000 97%,transparent 100%),radial-gradient(ellipse 50% 100% at 50% 0,#000 97%,transparent 100%),radial-gradient(ellipse 50% 100% at 50% 0,#000 97%,transparent 100%);
+ -webkit-mask-size:100% calc(100% - 34px),47px 34px,73px 24px,29px 15px;mask-size:100% calc(100% - 34px),47px 34px,73px 24px,29px 15px;
+ -webkit-mask-position:0 0,0 100%,19px calc(100% - 10px),7px calc(100% - 19px);mask-position:0 0,0 100%,19px calc(100% - 10px),7px calc(100% - 19px);
+ -webkit-mask-repeat:no-repeat,repeat-x,repeat-x,repeat-x;mask-repeat:no-repeat,repeat-x,repeat-x,repeat-x}
+.burnov>.sheet{will-change:transform}
+.burnov.go{animation:bUp .6s cubic-bezier(.45,.05,.8,.7) forwards}
+.burnov.go>.sheet{animation:bDown .6s cubic-bezier(.45,.05,.8,.7) forwards}
+@keyframes bUp{from{transform:translateY(calc(var(--b0)*-1))}to{transform:translateY(calc(var(--b1)*-1))}}
+@keyframes bDown{from{transform:translateY(var(--b0))}to{transform:translateY(var(--b1))}}
+.sheet.out-l{animation:shOutL .16s ease-in forwards}
+.sheet.out-r{animation:shOutR .16s ease-in forwards}
+.sheet.in-r{animation:shInR .28s cubic-bezier(.2,.8,.2,1)}
+.sheet.in-l{animation:shInL .28s cubic-bezier(.2,.8,.2,1)}
+.sheet.in-up{animation:shInUp .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes shOutL{to{transform:translateX(-38px) rotate(-1.2deg);opacity:0}}
+@keyframes shOutR{to{transform:translateX(38px) rotate(1.2deg);opacity:0}}
+@keyframes shInR{from{transform:translateX(46px) rotate(1deg);opacity:0}}
+@keyframes shInL{from{transform:translateX(-46px) rotate(-1deg);opacity:0}}
+@keyframes shInUp{from{transform:translateY(18px);opacity:0}}
+
+/* 위쪽 막대 */
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 2px;background:var(--desk)}
+.bar b{font:800 1.02rem var(--disp);flex:1 1 auto}
+.pg,.tm{font-size:.86rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.tm{color:var(--ink);font:800 1.15rem var(--disp);min-width:3.6rem}
+.tm.low{color:var(--pen)}
+
+/* 문제 */
+.q{font-family:var(--disp);font-size:1.03rem;line-height:1.75}
+.qh{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:4px}
+.qno{position:relative;font-weight:800;font-size:1.6rem;line-height:1.25;font-variant-numeric:tabular-nums}
+.qno:empty{display:none}
+.stem{margin:0;padding-top:.2rem;font-weight:600;text-wrap:pretty}
+.pts{font-weight:400;color:var(--sub);font-size:.88em;white-space:nowrap}
+.mk{position:absolute;left:-.75rem;top:-.55rem;width:3.3rem;height:3.3rem;fill:none;stroke:var(--pen);stroke-width:3.2;stroke-linecap:round;pointer-events:none}
+.mk *{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s ease-out .05s forwards}
+.mk.ok ellipse{transform:rotate(-9deg);transform-origin:50% 50%}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.mk *{stroke-dashoffset:0}}
+.fig,.lines,.bogi,.opts{margin-left:3.25rem}
+.fig{margin-top:14px;overflow-x:auto;padding-bottom:2px}
+.lines{margin-top:14px;border:1px solid var(--rule);padding:8px 16px}
+.lines p,.bogi p,.kb p{margin:4px 0}
+.bogi{position:relative;margin-top:26px;border:1px solid var(--ink);padding:18px 18px 10px}
+.bt{position:absolute;top:-.95em;left:50%;transform:translateX(-50%);background:var(--paper);padding:0 12px;white-space:nowrap}
+.opts{list-style:none;padding:0;margin-top:16px;margin-bottom:0;display:grid;gap:2px}
+.op{width:100%;text-align:left;display:grid;grid-template-columns:1.7rem minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border:0;background:none;cursor:pointer;border-radius:5px}
+.op:hover:not(:disabled){background:var(--soft)}
+.op:disabled{cursor:default}
+.cn{position:relative;width:1.55rem;height:1.55rem;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:600 .8rem var(--body);margin-top:.14rem}
+.op.on{background:var(--soft)}
+.op.on .cn,.op.me .cn{background:var(--mark);border-color:var(--mark);color:var(--paper)}
+.op.right .cn{box-shadow:0 0 0 2.5px var(--paper),0 0 0 4.5px var(--pen)}
+.op.right .ot{font-weight:600}
+.op.wrong .ot{text-decoration:line-through;text-decoration-color:var(--pen);text-decoration-thickness:1.5px}
+.pr{display:inline-block;margin-right:14px}
+.pr i,.dt em{font:500 .8rem var(--body);font-style:normal;color:var(--sub)}
+.g2{display:inline-block;line-height:1.35;letter-spacing:.3em;font-variant-numeric:tabular-nums}
+
+/* 문제 속 그림과 표 */
+.tb{border-collapse:collapse;font-variant-numeric:tabular-nums;font-family:var(--body);font-size:.95rem}
+.tb th,.tb td{border:1px solid var(--ink);padding:6px 14px;text-align:center;white-space:nowrap}
+.tb th{background:var(--soft);font-weight:500}
+.tb.fm td{width:2.6rem;padding:6px 0;border-color:var(--rule)}
+.tb.fm td.bb{border-bottom:2px solid var(--ink)}
+.tb.fm td.br{border-right:2px solid var(--ink)}
+.tb.fm{border:2px solid var(--ink)}
+svg.tree,svg.map{max-width:none;display:block}
+svg line{stroke:var(--ink);stroke-width:1.4}
+svg circle{fill:var(--paper);stroke:var(--ink);stroke-width:1.4}
+svg text{font:600 13.5px var(--body);text-anchor:middle;fill:var(--ink)}
+svg .lb{fill:var(--paper)}
+svg .ec{font-size:12.5px;font-weight:500}
+svg .hv{font-size:11.5px;font-weight:500;fill:var(--sub)}
+.pzw{display:flex;gap:28px;flex-wrap:wrap}
+.pz{margin:0}
+.pz table{border-collapse:collapse;font-family:var(--body)}
+.pz td{width:2.3rem;height:2.3rem;border:1.4px solid var(--ink);text-align:center;font-weight:600}
+.pz td.e{background:var(--soft)}
+.pz figcaption{font:500 .8rem var(--body);color:var(--sub);text-align:center;margin-top:4px}
+.kb{border:1px solid var(--rule);padding:10px 16px;font-size:.98rem}
+.kb b{font:600 .8rem var(--body);color:var(--sub);margin-right:8px}
+.dt{font-size:.96rem}
+.dq{display:inline-block;border:1.4px solid var(--ink);padding:3px 12px}
+.db{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:8px 0 0 12px;padding-left:12px;border-left:1px solid var(--rule)}
+.db em{display:block}
+.db>div>span{font-weight:600}
+
+/* 채점과 해설 */
+.fb{margin-top:26px;border-top:2px solid var(--ink);padding-top:14px}
+.vd{margin:0;font:800 1.12rem var(--disp)}
+.fb.no .vd{color:var(--pen)}
+.fbi{margin-top:14px}
+.fbi h4,.h{font-size:.78rem;font-weight:600;letter-spacing:.06em;color:var(--sub);margin:0 0 4px}
+.h{margin:26px 0 8px;font-size:.84rem}
+.fbi p{margin:0;max-width:68ch}
+.exs li{display:grid;grid-template-columns:1.7rem minmax(0,1fr);margin-top:3px}
+.memo{background:var(--soft);border-left:3px solid var(--pen);padding:11px 16px}
+.lk{margin:14px 0 0;font-size:.92rem}
+
+/* 시험 */
+.exw.two{display:grid;grid-template-columns:minmax(0,1fr) 212px;gap:14px;align-items:start}
+.flag{font-size:.88rem;color:var(--sub);display:flex;gap:6px;align-items:center}
+.nav{display:flex;gap:8px}
+.omr{background:var(--omr-bg);border:1.5px solid var(--omr);color:var(--omr);padding:10px 10px 12px;position:sticky;top:58px;max-height:calc(100vh - 70px);overflow:auto}
+.omr-h{text-align:center;font-weight:600;font-size:.86rem;letter-spacing:.4em;padding-bottom:7px;border-bottom:1px solid var(--omr)}
+.omr ol{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:3px}
+.omr li{display:grid;grid-template-columns:2rem 1fr;align-items:center;gap:4px}
+.qn{background:none;border:0;color:var(--omr);font:600 .82rem var(--body);cursor:pointer;padding:2px 0;border-radius:3px;font-variant-numeric:tabular-nums}
+.omr li.cur .qn{background:var(--omr);color:var(--paper)}
+.omr li.fl .qn::after{content:'?';margin-left:1px}
+.bs{display:flex;gap:6px}
+.b{width:1.25rem;height:1.6rem;border:1.2px solid var(--omr);border-radius:50%;background:none;color:var(--omr);font-size:.68rem;cursor:pointer;padding:0}
+.b.on{background:var(--mark);border-color:var(--mark);color:var(--mark)}
+
+/* 리포트 */
+.rp-top{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:flex-end;border-bottom:1.5px solid var(--ink);padding-bottom:16px}
+.score{font:800 3.6rem/1 var(--disp);margin:0;font-variant-numeric:tabular-nums}
+.score small{font-size:1.05rem;font-weight:600;margin-left:4px}
+.kv{display:grid;grid-template-columns:repeat(4,auto);gap:4px 28px;margin:0}
+.kv dt{font-size:.78rem;color:var(--sub)}
+.kv dd{margin:0;font:800 1.1rem var(--disp);font-variant-numeric:tabular-nums}
+.lead{margin:16px 0 0;max-width:68ch}
+.cmp{margin:6px 0 0;color:var(--sub);font-size:.92rem;max-width:68ch}
+.brow{display:grid;grid-template-columns:minmax(0,13.5rem) minmax(40px,1fr) 3.6rem 3.6rem;gap:12px;align-items:center;padding:5px 0;font-size:.92rem}
+.bbar{height:9px;background:var(--soft);border:1px solid var(--rule)}
+.bbar i{display:block;height:100%;background:var(--ink)}
+.brow b{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.brow em{font-style:normal;font-size:.8rem;color:var(--pen);white-space:nowrap}
+.wn li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 0;border-bottom:1px solid var(--rule);font-size:.94rem}
+.card{border:1px solid var(--rule);margin:8px 0}
+.card summary{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 14px;cursor:pointer}
+.card[open] summary{border-bottom:1px solid var(--rule);background:var(--soft)}
+.cno{font:800 1rem var(--disp);min-width:2.6rem}
+.ct{flex:1 1 12rem;font-size:.93rem}
+.chip{font-size:.72rem;font-weight:600;border:1px solid var(--rule);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.chip.rep{color:var(--pen);border-color:var(--pen)}
+.chip.done{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cbody{padding:20px clamp(12px,3vw,24px) 22px}
+.memos li{border-bottom:1px solid var(--rule);padding:12px 0}
+.memos p{margin:4px 0 6px;max-width:68ch}
+.memos a{font-size:.9rem}
+
+/* 설정과 확인 창 */
+.ck{display:block;margin:10px 0;line-height:1.6}
+.ck small{display:block;color:var(--sub);font-size:.84rem;margin-left:1.5rem}
+.tw{overflow-x:auto}
+.tb.al th:first-child{text-align:left}
+.tb.al input{width:4rem;padding:4px 6px;border:1px solid var(--rule);background:var(--paper);text-align:center}
+.cfg .h:first-child{margin-top:0}
+.modal{position:fixed;inset:0;background:rgba(10,12,16,.5);display:grid;place-items:center;padding:16px;z-index:20}
+.mbox{background:var(--paper);border:1px solid var(--ink);padding:22px 24px;max-width:430px;width:100%}
+.mbox h3{margin:0 0 8px;font:800 1.2rem var(--disp)}
+.mbox p{margin:0}
+.mbox .row{justify-content:flex-end}
+
+@media (max-width:640px){
+  .qh{grid-template-columns:2.5rem minmax(0,1fr)}
+  .fig,.lines,.bogi,.opts{margin-left:0}
+  .modes{grid-template-columns:1fr}
+  .op{padding:8px 2px}
+  .notes button{grid-template-columns:minmax(0,1fr) auto}
+  .nb,.nd{display:none}
+  .arch button{grid-template-columns:minmax(0,1fr) 3.4rem;row-gap:2px}
+  .arch button span:nth-child(2),.arch button span:nth-child(4){grid-column:1}
+  .arch .sc{grid-row:1;grid-column:2}
+  .exw.two{grid-template-columns:minmax(0,1fr)}
+  .omr{position:static;max-height:none;order:-1}
+  .omr ol{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .kv{grid-template-columns:repeat(2,auto)}
+  .brow{grid-template-columns:minmax(0,1fr) 3.6rem 3.4rem}
+  .brow .bbar{grid-column:1/-1;grid-row:2}
+}
+
+</style>
+<div id="app"><header class="cover"><p class="cv-k">고등학교 인공지능 기초 · Ⅰ~Ⅲ단원</p><h1>인공지능 기초 무제한 문제</h1><dl class="cv-meta"><div><dt>범위</dt><dd>강의노트 20개 (Ⅱ-2 인공신경망과 딥러닝 단원 제외)</dd></div><div><dt>문제</dt><dd>5지선다 · 풀 때마다 새로 출제 · 바로 채점과 해설</dd></div><div><dt>시험</dt><dd>25문항 · 40분 · 문항당 4점 · 개념 10 + 적용 15</dd></div></dl></header></div>
+<script>
+'use strict';
+/* ---------- 공통 도구와 등록 함수 ---------- */
+const R=n=>Math.floor(Math.random()*n);
+const pick=a=>a[R(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);const t=a[i];a[i]=a[j];a[j]=t;}return a;};
+const sample=(a,k)=>shuf(a).slice(0,k);
+const rint=(a,b)=>a+R(b-a+1);
+const CIRC=['①','②','③','④','⑤'];
+const GA=['(가)','(나)','(다)','(라)','(마)','(바)'];
+const KN=['ㄱ','ㄴ','ㄷ','ㄹ'];
+const SITE='https://luminousky.com/Visual-Assets-for-CS-Teacher/인공지능기초/';
+
+const GROUPS=[
+ {id:'g11',u:1,code:'Ⅰ-1',name:'인공지능의 개념과 원리'},
+ {id:'g12',u:1,code:'Ⅰ-2',name:'탐색과 지식 표현·추론'},
+ {id:'g21',u:2,code:'Ⅱ-1',name:'기계학습과 데이터'},
+ {id:'g31',u:3,code:'Ⅲ-1',name:'사회 변화와 진로'},
+ {id:'g32',u:3,code:'Ⅲ-2',name:'공존과 윤리'}];
+const GRP={};GROUPS.forEach(g=>GRP[g.id]=g);
+/* 시험 범위에서 뺀 것: Ⅱ-2 인공신경망과 딥러닝 단원의 노트 전부, 그리고 문제와 어울리지 않아 뺀 개념.
+   이름표만 남겨 예전 시험 기록을 읽을 때 쓰고, 새 문제에는 쓰지 않는다. */
+GRP.g22={id:'g22',u:2,code:'Ⅱ-2',name:'인공신경망과 딥러닝',off:true};
+const OFFN={'222':1,'223':1},OFFC={'214d':1};
+const NOTES=[],NOTE={},CON={},ST=[],CASES=[],ORDS=[];
+let SET={ref:false,vary:true,alloc:null};
+
+/* 노트: id, 묶음, 제목, 파일 이름, 발문에 쓸 주제어 */
+function N(id,g,t,f,topic){if(OFFN[id]){NOTE[id]={id,g,t,f,topic:topic||t,off:true};return;}const o={id,g,t,f,topic:topic||t,i:NOTES.length};NOTES.push(o);NOTE[id]=o;}
+/* 개념: 노트, 개념 id, 이름, 앵커, 외울 것, 진술[[참거짓, 문장, 풀이, 꼬리표]], 참고 여부 */
+function K(note,cid,title,anchor,memo,rows,ref){
+  const off=!!(OFFN[note]||OFFC[cid]);CON[cid]={id:cid,note,title,anchor,memo,ref:!!ref,off};if(off)return;
+  (rows||[]).forEach(r=>{const tag=r[3]||'';const x=/x\d*/.exec(tag);
+    ST.push({i:ST.length,c:cid,n:note,t:!!r[0],s:r[1],w:r[2]||'',ref:!!ref||tag.charAt(0)==='r',x:x?cid+x[0]:''});});
+}
+function G(o){if(!OFFN[o.note])CASES.push(o);}
+function O(o){if(!OFFN[o.note])ORDS.push(o);}
+/* 받침에 따라 조사 고르기 */
+function jo(w,a,b){const c=String(w).charCodeAt(String(w).length-1);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b;}
+const ye=w=>w+jo(w,'이에요','예요');
+function noteURL(note,anchor){return encodeURI(SITE+NOTE[note].f)+(anchor||'');}
+
+/* ---------- Ⅰ단원: 인공지능의 이해 ---------- */
+N('111','g11','인공지능의 개념과 특성','1-1-1.인공지능의-개념과-특성.html');
+N('112','g11','인공지능의 원리','1-1-2.인공지능의-원리.html');
+N('121','g12','탐색과 문제 해결','1-2-1.탐색과-문제-해결.html','탐색과 상태 공간');
+N('122','g12','지능적 탐색','1-2-2.지능적-탐색.html');
+N('123','g12','탐색을 활용한 문제 해결','1-2-3.탐색을-활용한-문제-해결.html','탐색 알고리즘');
+N('124','g12','지식의 표현과 논리 추론','1-2-4.지식의-표현과-논리-추론.html','지식의 표현과 추론');
+
+/* 1-1-1 */
+K('111','111a','인공지능의 뜻과 분류','#sec1','약·강·초인공지능은 성능의 높낮이가 아니라 다룰 수 있는 일의 범위로 나눈다. 알파고도 바둑 한 가지만 하므로 약인공지능이고, 강인공지능은 아직 없다. 「인공지능」이라는 말은 1956년 다트머스 회의를 준비하며 존 매카시가 제안했다.',[
+ [1,'인공지능이라는 용어는 1956년 다트머스 회의를 준비하면서 존 매카시가 처음 제안하였다.','','x1'],
+ [1,'약인공지능과 강인공지능을 나누는 기준은 성능의 높낮이가 아니라 다룰 수 있는 일의 범위이다.','','x2'],
+ [1,'알파고는 바둑 최고수를 이겼지만 정해진 한 종류의 일만 처리하므로 약인공지능에 해당한다.','','x3'],
+ [0,'강인공지능은 현재 자율주행 자동차와 음성 비서에 이미 쓰이고 있다.','강인공지능은 아직 존재하지 않으며, 자율주행과 음성 비서는 약인공지능이다.'],
+ [0,'약인공지능은 강인공지능보다 성능이 낮은 인공지능을 뜻한다.','「약하다」는 성능이 낮다는 뜻이 아니라 정해진 범위의 일만 한다는 뜻이다.','x2'],
+ [0,'알파고는 세계 최고수를 이겼으므로 강인공지능에 해당한다.','알파고는 바둑 한 가지에만 쓸 수 있으므로 약인공지능이다.','x3'],
+ [0,'인공지능이라는 용어는 1950년 앨런 튜링의 논문에서 처음 쓰였다.','용어는 1956년 다트머스 회의를 준비하며 존 매카시가 제안했다. 1950년은 튜링 테스트가 제안된 해이다.','x1']]);
+K('111','111b','튜링 테스트와 캡차','#turing-test','튜링 테스트: 판정관(사람)이 글로만 대화해 사람과 기계를 구별하지 못하면 인간 수준의 지능이 있다고 본다. 대화 능력만 보므로 이해를 증명하지는 못한다. 캡차는 방향이 반대로, 기계가 판정관이다.',[
+ [1,'튜링 테스트에서 판정관은 글로만 질문하고 답을 받아 어느 쪽이 사람인지 가려낸다.'],
+ [1,'튜링 테스트는 표면적인 대화 능력만 평가하므로, 통과했다고 해서 의미를 실제로 이해한다고 확신할 수는 없다.','','x1'],
+ [1,'캡차는 튜링 테스트와 달리 기계가 판정관이 되어 상대가 사람인지를 가려낸다.','','x2'],
+ [0,'튜링 테스트를 통과한 기계는 문장의 의미를 사람처럼 완전히 이해한다는 것이 증명된다.','대화가 자연스러워도 의미를 실제로 이해하는지는 확인할 수 없다.','x1'],
+ [0,'캡차와 튜링 테스트는 모두 사람이 판정관이 되어 기계를 가려낸다.','캡차는 기계가 판정관이다.','x2'],
+ [0,'튜링은 「기계가 생각할 수 있는가」라는 물음에 답하려고 기계의 계산 속도를 재자고 제안하였다.','판정관이 사람과 기계를 구별할 수 있는지 보는 실험으로 바꾸자고 제안했다.']]);
+K('111','111c','인공지능의 네 가지 특성','#sec2','네 특성: 지각(알아보기), 학습(데이터에서 패턴 찾기), 추론·예측(아는 것에서 새 사실과 앞일 헤아리기), 문제 해결(가장 나은 길 찾기). 네 가지는 이어져 작동한다. 알아보는 것(지각)과 뜻을 이해하는 것은 다르다.',[
+ [1,'인공지능의 지각은 카메라나 마이크 같은 센서로 받아들인 이미지와 소리를 구별하고 해석하는 것이다.'],
+ [1,'인공지능의 학습은 많은 데이터에서 반복되는 규칙과 패턴을 찾아내는 것이다.'],
+ [1,'인공지능의 네 가지 특성은 따로 떨어져 있지 않고 서로 이어져 작동한다.'],
+ [0,'인공지능이 사진 속 인물을 찾아냈다면 그 사람이 왜 웃는지도 이해한 것이다.','알아보는 것(지각)과 뜻을 이해하는 것은 다르다.'],
+ [0,'내비게이션이 여러 경로를 비교해 가장 나은 길을 고르는 것은 인공지능의 특성 가운데 지각에 해당한다.','가능한 방법을 비교해 가장 나은 길을 찾는 것은 문제 해결이다.']]);
+K('111','111d','인공지능과 일반 소프트웨어·자동화','#sec3','일반 소프트웨어는 사람이 If-Then 규칙을 모두 짜는 규칙 기반, 인공지능 소프트웨어는 데이터에서 규칙을 찾는 데이터 기반이다. 자동으로 움직인다고 다 인공지능은 아니다. 기준은 미리 정하지 않은 상황에서 스스로 고르는가이다.',[
+ [1,'일반 소프트웨어는 개발자가 상황별 규칙을 직접 프로그래밍하므로 미리 생각하지 못한 상황에는 대처하지 못한다.'],
+ [1,'계산기나 성적 합산처럼 규칙이 분명하고 바뀌지 않는 일은 규칙 기반 소프트웨어가 더 정확하고 빠르다.'],
+ [1,'자동화는 사람이 미리 정한 순서를 실행하는 것이고, 인공지능은 미리 정하지 않은 상황에서 스스로 정하는 것이다.','','x1'],
+ [1,'사물 인터넷으로 기기가 연결되어 있어도 스스로 판단하는 부분이 없으면 인공지능이라고 할 수 없다.'],
+ [0,'정해진 시각이 되면 자동으로 켜지는 전등은 인공지능에 해당한다.','사람이 정한 순서를 실행할 뿐이므로 자동화이다.','x1'],
+ [0,'데이터 기반 인공지능은 학습한 범위를 벗어난 상황에서도 항상 올바른 답을 낸다.','학습 범위를 벗어나면 엉뚱한 답을 자신 있게 낼 수 있다.'],
+ [0,'인공지능은 데이터가 쌓이기만 하면 저절로 성능이 좋아진다.','데이터가 치우치면 오히려 나빠진다. 정답을 붙인 데이터를 준비하는 일이 성능을 좌우한다.'],
+ [0,'인공지능인지 아닌지를 가르는 기준은 학습을 하는지 여부이다.','기준은 미리 정하지 않은 상황에서 스스로 고르는지이다. 학습 없이 탐색이나 추론으로 고르는 인공지능도 있다.']]);
+
+/* 1-1-2 */
+K('112','112a','인식 → 판단 → 행동','#overview','인공지능은 인식 → 판단 → 행동 순서로 일한다. 네 가지 특성은 능력의 목록이고 3단계는 일의 흐름이다. 학습, 추론·예측, 문제 해결은 모두 판단 단계에서 쓰이고, 「행동」은 특성 목록에는 없다.',[
+ [1,'인공지능은 인식, 판단, 행동의 세 단계를 순서대로 거쳐 세상과 상호작용한다.','','x1'],
+ [1,'인공지능의 특성 가운데 학습, 추론·예측, 문제 해결은 모두 판단 단계에서 쓰인다.'],
+ [1,'네 가지 특성은 능력의 목록이고, 인식·판단·행동의 세 단계는 일의 흐름을 나타낸다.'],
+ [0,'인공지능이 일하는 순서는 판단 → 인식 → 행동이다.','인식 → 판단 → 행동 순서이다.','x1'],
+ [0,'인공지능의 네 가지 특성에는 「행동」이 포함된다.','네 특성은 지각, 학습, 추론·예측, 문제 해결이다. 「행동」은 세 단계에만 있다.']]);
+K('112','112b','센서와 A/D 변환','#perception','센서는 빛·소리 같은 아날로그 신호를 전기 신호로 바꾼다. A/D 변환은 샘플링(일정 간격으로 끊기) → 양자화(가까운 정수로 값 매기기) → 부호화(이진수로 적기). 양자화 비트 수가 늘면 오차는 줄고 용량은 커진다. 센서는 빛 반사나 역광에 속을 수 있다.',[
+ [1,'A/D 변환은 샘플링, 양자화, 부호화의 순서로 이루어진다.'],
+ [1,'양자화 비트 수가 늘어나면 원본에 가까워지지만 데이터 용량은 커진다.','','x1'],
+ [1,'자율주행차는 카메라가 강한 햇빛에 속을 수 있으므로 레이더, 라이다 같은 여러 센서를 함께 쓴다.','','x2'],
+ [1,'양자화에서 2비트는 4단계, 4비트는 16단계의 눈금을 쓴다.'],
+ [0,'A/D 변환에서 신호를 일정한 간격으로 끊는 과정을 양자화라고 한다.','일정한 간격으로 끊는 것은 샘플링이다. 양자화는 가까운 정수로 값을 매기는 과정이다.'],
+ [0,'양자화 비트 수를 늘리면 오차와 데이터 용량이 모두 줄어든다.','오차는 줄지만 용량은 커진다.','x1'],
+ [0,'센서는 사람의 감각 기관과 달리 빛의 반사나 역광의 영향을 받지 않는다.','센서는 빛의 반사나 역광에 취약해 사물을 잘못 인식할 수 있다.','x2']]);
+K('112','112c','지능 에이전트','#reasoning','지능 에이전트 = 센서(인식) + 지능(판단) + 구동기(행동). 인공지능은 그 안에서 판단을 맡는 부분이다. 정해진 순서만 따르면 그냥 에이전트이다. 자동문은 센서와 모터만 있어 지능 에이전트가 아니다. 목표는 사람이 정한다.',[
+ [1,'지능 에이전트는 센서, 지능, 구동기로 이루어지며 각각 인식, 판단, 행동을 맡는다.'],
+ [1,'인공지능은 지능 에이전트 안에서 판단을 맡는 부분이다.'],
+ [1,'지능 에이전트가 스스로 판단해 움직이더라도 목표를 정하는 것은 사람이다.'],
+ [1,'자동문은 센서와 모터만 있고 지능이 없으므로 지능 에이전트가 아니다.'],
+ [1,'구동기는 지능의 명령을 받아 환경에 실제 변화를 일으키는 장치이다.','','x1'],
+ [0,'구동기는 주변 환경의 정보를 받아들이는 장치로, 카메라와 마이크가 대표적이다.','그것은 센서이다. 구동기는 바퀴 모터나 로봇 팔처럼 행동을 맡는다.','x1'],
+ [0,'정해진 순서만 따르는 에이전트도 스스로 움직이므로 지능 에이전트에 해당한다.','미리 정해 두지 않은 상황에서도 스스로 골라야 지능 에이전트이다.'],
+ [0,'드론들이 서로 위치를 주고받으며 대형을 맞추는 것은 지능 에이전트의 자율성을 보여 주는 예이다.','상대와 주고받는 것이므로 사회성이다. 자율성은 사람 손 없이 맡은 일을 해내는 것이다.']]);
+K('112','112d','판단의 세 가지 방법','#howjudge','판단 방법 세 갈래: 탐색(상태 공간 트리에서 길 찾기), 지식 표현과 추론(적어 둔 사실과 규칙에서 새 사실 끌어내기), 기계학습(데이터에서 규칙 찾기). 데이터로 학습하는 것은 기계학습 하나뿐이고, 공통점은 스스로 고른다는 것이다.',[
+ [1,'인공지능의 판단 방법은 탐색, 지식 표현과 추론, 기계학습의 세 갈래로 나눌 수 있다.'],
+ [1,'세 가지 판단 방법 가운데 데이터로 학습하는 것은 기계학습뿐이다.'],
+ [1,'탐색은 가능한 경우를 상태 공간 트리로 펼쳐 목표 상태나 그에 이르는 길을 찾는 방법이다.'],
+ [0,'탐색으로 판단하는 프로그램은 학습을 하지 않으므로 인공지능이 아니다.','학습하지 않아도 상황을 보고 스스로 고르면 인공지능이다.'],
+ [0,'지식 표현과 추론은 많은 데이터에서 규칙을 스스로 찾아내는 방법이다.','그것은 기계학습이다. 지식 표현과 추론은 사람이 적어 둔 사실과 규칙에서 새 사실을 끌어낸다.']]);
+
+/* 1-2-1 */
+K('121','121a','탐색과 상태 공간','#concept','탐색 = 초기 상태에서 목표 상태로 가는 경로를 찾는 과정. 상태 공간 = 도달할 수 있는 모든 상태의 집합. 확장 = 한 상태의 다음 상태들을 만들어 트리에 붙이는 일. 탐색 프로그램은 학습하지 않아도 스스로 길을 고르므로 인공지능이다.',[
+ [1,'탐색은 초기 상태에서 목표 상태에 이르는 경로를 찾는 과정이다.'],
+ [1,'상태 공간은 초기 상태에서 규칙대로 행동을 적용해 도달할 수 있는 모든 상태의 집합이다.'],
+ [1,'한 상태에서 갈 수 있는 다음 상태들을 만들어 트리에 붙이는 일을 확장이라고 한다.'],
+ [0,'탐색 프로그램은 데이터로 학습해 길을 찾으므로 기계학습의 한 종류이다.','탐색은 학습하지 않고 사람이 정한 규칙 안에서 길을 고른다. 기계학습과는 다른 갈래이다.'],
+ [0,'탐색에서는 목표 상태를 찾기 위해 항상 모든 상태를 확장해야 한다.','모든 길을 확장할 필요는 없고 유망한 쪽부터 고를 수 있다.']]);
+K('121','121b','탐색 문제의 다섯 요소','#elements','다섯 요소: 상태, 초기 상태, 목표 상태, 연산자(상태를 바꾸는 규칙 = 트리의 간선 하나), 경로 비용(더 좋은 해답을 고르는 기준). 상태·초기 상태·연산자를 정하면 상태 공간은 자동으로 정해진다.',[
+ [1,'탐색 문제는 상태, 초기 상태, 목표 상태, 연산자, 경로 비용의 다섯 요소로 나타낼 수 있다.'],
+ [1,'연산자는 한 상태를 다른 상태로 바꾸는 규칙이며, 상태 공간 트리에서 간선 하나에 대응한다.','','x1'],
+ [1,'경로 비용은 여러 해답 가운데 더 좋은 것을 고르는 기준이 된다.'],
+ [0,'상태 공간 트리에서 간선 하나는 상태 하나를 뜻한다.','간선은 연산자를 한 번 적용한 것이고, 상태는 노드에 담긴다.','x1'],
+ [0,'상태 공간은 문제를 낼 때 따로 주어지므로 상태나 연산자를 어떻게 정하든 달라지지 않는다.','상태, 초기 상태, 연산자를 정하면 상태 공간이 자동으로 결정된다.']]);
+K('121','121c','트리와 그래프','#tree','트리는 사이클이 없고 부모가 하나뿐인 그래프이다. 깊이 = 루트에서 그 노드까지의 간선 수(연산자를 적용한 횟수). 가지치기 = 더 볼 필요 없는 가지를 탐색에서 빼기.',[
+ [1,'트리는 사이클이 없고 각 노드의 부모가 하나뿐인 그래프이다.','','x1'],
+ [1,'노드의 깊이는 루트에서 그 노드까지의 간선 수이며, 탐색에서는 연산자를 적용한 횟수와 같다.'],
+ [1,'가지치기는 더 볼 필요가 없는 가지를 탐색에서 빼는 것이다.'],
+ [0,'그래프는 트리의 한 종류로, 사이클이 없어야 한다.','반대이다. 트리가 그래프의 한 종류이고, 그래프에는 사이클이 있어도 된다.','x1'],
+ [0,'노드의 깊이는 간선의 비용이 서로 달라도 항상 경로 비용과 같다.','간선 비용이 모두 1일 때만 깊이와 경로 비용이 같다.']]);
+K('121','121d','문제를 상태 공간 트리로 나타내기','#modeling','8-퍼즐: 상태 = 아홉 칸 판 전체의 배치, 연산자 = 빈칸을 상하좌우로 옮기기. n-Queen: 답은 경로가 아니라 최종 배치여서 경로 비용이 의미 없고, 막히면 되추적한다. 강 건너기: 상태 16가지 중 유효한 것은 10가지, 최소 7번.',[
+ [1,'8-퍼즐에서 상태 공간 트리의 노드 하나에는 아홉 칸 판 전체의 배치가 담긴다.','','x1'],
+ [1,'8-퍼즐의 연산자를 「빈칸을 상하좌우로 옮기기」로 잡으면 규칙이 단순해진다.'],
+ [1,'n-Queen 문제의 답은 경로가 아니라 조건을 만족하는 최종 배치이므로 경로 비용은 의미가 없다.','','x2'],
+ [1,'되추적(백트래킹)은 막다른 가지를 만났을 때 이전 단계로 돌아가 다른 선택을 시도하는 것이다.'],
+ [1,'농부의 강 건너기 문제에서 상태는 16가지이고, 그중 규칙을 지키는 유효한 상태는 10가지이다.'],
+ [0,'8-퍼즐에서 노드 하나에는 빈칸의 위치만 담긴다.','빈칸의 위치가 아니라 판 전체의 배치가 상태이다.','x1'],
+ [0,'n-Queen 문제는 미로 찾기처럼 목표까지의 최단 경로를 구하는 문제이다.','n-Queen은 조건을 만족하는 배치를 찾는 문제여서 최단 경로라는 말이 의미가 없다.','x2'],
+ [0,'농부의 강 건너기 문제를 가장 적은 횟수로 풀 때에는 목표에서 멀어지는 이동이 한 번도 필요하지 않다.','최소 7번의 풀이에는 양을 다시 데려오는, 목표에서 멀어지는 이동이 들어 있다.']]);
+K('121','121e','상태 공간의 크기','#modeling','하노이의 탑(원판 n개): 상태 공간 3ⁿ가지, 최소 이동 횟수 2ⁿ−1번. 8-퍼즐: 9!가지 배치 중 절반(181,440가지)만 도달할 수 있다. 4-Queen: 4⁴ = 256가지.',[
+ [1,'원판이 3개인 하노이의 탑은 최소 7번 이동해야 한다.'],
+ [1,'8-퍼즐에서 만들 수 있는 9!가지 배치 가운데 실제로 도달할 수 있는 것은 절반이다.'],
+ [0,'원판이 n개인 하노이의 탑의 최소 이동 횟수는 3ⁿ번이다.','최소 이동 횟수는 2ⁿ−1번이다. 3ⁿ은 상태 공간의 크기이다.']]);
+K('121','121f','상태를 무엇으로 잡을 것인가','#statechoice','상태는 주어지는 것이 아니라 설계자가 정하며, 그 선택이 트리의 크기를 결정한다. 갈림길만 상태로 잡아 트리를 줄이면 간선마다 비용(지나온 칸 수)을 적어야 길이를 비교할 수 있다.',[
+ [1,'상태를 무엇으로 잡을지는 설계자가 정하며, 그 선택에 따라 트리의 크기가 달라진다.'],
+ [0,'미로에서 갈림길만 상태로 잡아 트리를 줄이면 간선의 비용을 적지 않아도 길이를 비교할 수 있다.','복도를 간선 하나로 줄였으므로 간선마다 지나온 칸 수 같은 비용을 적어야 비교할 수 있다.']]);
+
+/* 1-2-2 */
+K('122','122a','지능적 탐색의 뜻','#concept','지능적 탐색 = 다음에 확장할 노드를 정해진 원칙에 따라 고르는 탐색. 맹목적 탐색과 정보 이용 탐색을 모두 포함한다. 「지능적」은 성능이 좋다는 뜻이 아니고 「맹목적」은 어리석다는 뜻이 아니다.',[
+ [1,'지능적 탐색은 다음에 확장할 노드를 정해진 원칙에 따라 고르며 목표 경로를 찾는 방법이다.'],
+ [1,'맹목적 탐색도 정해진 원칙에 따라 확장하므로 지능적 탐색의 한 갈래이다.','','x1'],
+ [0,'지능적 탐색은 정보 이용 탐색만을 가리키며 맹목적 탐색은 포함하지 않는다.','지능적 탐색은 맹목적 탐색과 정보 이용 탐색을 모두 포함한다.','x1'],
+ [0,'맹목적 탐색은 목표 위치에 대한 정보를 이용해 유망한 방향부터 확장한다.','맹목적 탐색은 사전 정보 없이 정해진 순서로 확장한다. 정보를 쓰는 쪽은 정보 이용 탐색이다.']]);
+K('122','122b','맹목적 탐색: 너비 우선과 깊이 우선','#types','너비 우선 탐색: 가까운 노드부터 레벨별로 확장, 간선 비용이 모두 같을 때만 최단 경로 보장, 메모리를 많이 쓴다. 깊이 우선 탐색: 한 갈래를 끝까지 내려간 뒤 되돌아옴, 최단 경로를 보장하지 않지만 메모리를 적게 쓴다.',[
+ [1,'너비 우선 탐색은 시작점에서 가까운 노드부터 단계별로 확장한다.'],
+ [1,'깊이 우선 탐색은 한 갈래를 끝까지 내려간 뒤 되돌아와 다른 갈래를 탐색한다.'],
+ [1,'너비 우선 탐색은 간선의 비용이 모두 같을 때에만 최단 경로를 보장한다.','','x1'],
+ [1,'깊이 우선 탐색은 최단 경로를 보장하지 않지만 메모리를 적게 쓴다.','','x2'],
+ [0,'깊이 우선 탐색은 항상 최단 경로를 찾는다.','깊이 우선 탐색은 최단 경로를 보장하지 않는다.','x2'],
+ [0,'너비 우선 탐색은 간선의 비용이 서로 달라도 항상 최단 경로를 찾는다.','간선 비용이 모두 같을 때에만 보장된다.','x1'],
+ [0,'너비 우선 탐색은 깊이 우선 탐색보다 메모리를 적게 쓴다.','너비 우선 탐색이 메모리를 더 많이 쓴다.','x2'],
+ [0,'맹목적 탐색은 정보가 없으므로 답이 있어도 찾지 못하는 경우가 대부분이다.','상태 수가 유한하고 중복 확장을 하지 않으면 답이 있을 때 찾아낸다. 대신 시간과 메모리가 많이 든다.']]);
+K('122','122c','정보 이용 탐색과 휴리스틱','#types','정보 이용 탐색은 목표까지 남은 거리를 어림한 값(휴리스틱)으로 유망한 노드를 먼저 확장한다. 휴리스틱은 추정값이라 빠르지만 틀릴 수 있다. 최상 우선 탐색은 어림값만, A*는 지금까지의 비용 + 어림값을 본다. A*는 어림값이 실제 남은 거리를 넘지 않을 때 최단 경로를 보장한다.',[
+ [1,'휴리스틱은 목표까지 남은 거리를 어림한 값이므로 실제 거리와 다를 수 있다.'],
+ [1,'최상 우선 탐색은 지금까지 온 비용을 보지 않으므로 돌아가는 길을 답으로 낼 수 있다.'],
+ [1,'A* 탐색은 어림값이 실제 남은 거리를 넘겨 잡지 않을 때 최단 경로를 보장한다.'],
+ [1,'어떤 휴리스틱을 쓸지는 사람이 설계하며, 탐색 성능은 그 품질에 크게 좌우된다.'],
+ [1,'8-퍼즐에서는 제자리에 없는 타일의 개수를 휴리스틱으로 쓸 수 있다.'],
+ [0,'정보 이용 탐색은 언제나 맹목적 탐색보다 빠르다.','휴리스틱이 얼마나 정확한지에 따라 더 느려질 수도 있다.'],
+ [0,'정보 이용 탐색이 먼저 찾은 답은 항상 최적의 답이다.','추정이 틀릴 수 있어 최적이라는 보장이 없다. 조건을 갖춘 A*일 때만 최단 경로가 보장된다.'],
+ [0,'정보 이용 탐색은 목표까지 가는 정답 경로를 미리 알고 시작하는 탐색이다.','「정보를 쓴다」는 것은 어림값을 쓴다는 뜻이지 정답을 안다는 뜻이 아니다.'],
+ [0,'평가 함수의 값이 클수록 그 노드를 먼저 확장한다.','이 단원에서는 점수가 작을수록 좋다고 보고 그 노드를 먼저 확장한다.']]);
+
+/* 1-2-3 */
+K('123','123a','깊이 우선·너비 우선 탐색의 순서','#algorithms','깊이 우선 탐색(DFS)은 한 갈래를 끝까지 내려간 뒤 되돌아오고, 너비 우선 탐색(BFS)은 같은 레벨을 모두 확인한 뒤 다음 레벨로 간다. 형제는 왼쪽부터 본다. 해가 깊은 곳에 있으면 DFS, 얕은 곳에 있으면 BFS가 알맞다.',[
+ [1,'너비 우선 탐색은 해가 얕은 곳에 있을 때, 깊이 우선 탐색은 해가 깊은 곳에 있을 때 알맞다.'],
+ [1,'두 맹목적 탐색 가운데 어느 쪽이 목표를 더 빨리 찾는지는 목표의 위치에 따라 달라진다.','','x1'],
+ [0,'깊이 우선 탐색은 같은 레벨의 노드를 모두 확인한 뒤 다음 레벨로 내려간다.','그것은 너비 우선 탐색이다. 깊이 우선 탐색은 한 갈래를 끝까지 내려간다.'],
+ [0,'너비 우선 탐색은 깊이 우선 탐색보다 항상 더 좋은 알고리즘이다.','어느 쪽이 더 좋다는 정답은 없다. 목표의 위치, 메모리, 최단 답이 필요한지를 보고 고른다.','x1']]);
+K('123','123b','언덕 등반·최상 우선·A*','#heuristic','언덕 등반: 지금보다 나은 쪽으로만 이동하고 고르지 않은 후보를 버려 지역 최적해에 갇힐 수 있다. 최상 우선: h(n)만 보고 고른다. A*: f(n) = g(n) + h(n). 언덕 등반과 최상 우선은 식(f = h)이 같고, 차이는 후보를 남기는지에 있다.',[
+ [1,'언덕 등반 탐색은 지금보다 나은 쪽으로만 움직이므로 지역 최적해에 갇힐 수 있다.'],
+ [1,'A* 탐색은 지금까지 온 실제 비용 g(n)과 남은 거리의 어림값 h(n)을 더한 값으로 노드를 고른다.','','x1'],
+ [1,'언덕 등반 탐색과 최상 우선 탐색은 평가 함수가 f = h로 같지만, 고르지 않은 후보를 남겨 두는지에서 차이가 난다.','','x2'],
+ [1,'A* 탐색에서 어림값을 실제 남은 비용보다 크게 잡으면 최단 경로를 놓칠 수 있다.'],
+ [0,'최상 우선 탐색은 지금까지 온 비용 g(n)만 보고 다음 노드를 고른다.','최상 우선 탐색은 남은 거리의 어림값 h(n)만 본다.'],
+ [0,'언덕 등반 탐색은 고르지 않은 후보를 열린 목록에 남겨 두었다가 막히면 되돌아간다.','언덕 등반은 후보를 남기지 않는다. 남겨 두는 것은 최상 우선 탐색과 A*이다.','x2'],
+ [0,'A* 탐색의 평가 함수는 f(n) = g(n) − h(n)이다.','f(n) = g(n) + h(n)이다.','x1']]);
+K('123','123c','평가 함수와 열린 목록','#eval','열린 목록 = 후보로 올라왔지만 아직 고르지 않은 노드들. 최상 우선 탐색은 h(n)이, A*는 f(n) = g(n) + h(n)이 가장 작은 노드를 꺼낸다. g(n) = 지나온 간선 비용의 합, h(n) = 목표까지 남은 거리의 어림값.',[
+ [1,'열린 목록은 확장되어 후보로 올라왔지만 아직 고르지 않은 노드들의 목록이다.'],
+ [1,'값이 붙은 트리에서 g(n)은 시작 노드부터 지나온 간선 비용의 합이다.'],
+ [0,'맹목적 탐색도 평가 함수 f(n) = h(n)을 사용한다.','맹목적 탐색에는 평가 함수가 없다.']]);
+K('123','123d','A*로 길 찾기','#astar','A*는 열린 목록에서 f(n) = g(n) + h(n)이 가장 작은 노드를 꺼낸다. h(n)이 실제 남은 거리를 넘지 않으면 찾은 길이 최단 경로이다. f가 큰 노드는 끝까지 선택되지 않을 수 있다.',[
+ [1,'지도 길 찾기와 8-퍼즐에 A*를 적용할 때 탐색 절차는 같고, h(n)을 무엇으로 정하느냐만 다르다.']]);
+K('123','123e','8-퍼즐의 h(n)','#hvaries','8-퍼즐의 h(n) = 제자리에 없는 타일 수. 빈칸은 타일이 아니므로 세지 않는다. f(n) = g(n)(지금까지 옮긴 횟수) + h(n).',[
+ [1,'8-퍼즐에서 h(n)을 제자리에 없는 타일 수로 정할 때 빈칸은 세지 않는다.'],
+ [0,'8-퍼즐에는 거리가 없으므로 A* 탐색을 적용할 수 없다.','제자리에 없는 타일 수를 h(n)으로 정하면 적용할 수 있다.']]);
+K('123','123f','탐색으로 풀 수 있는 문제','#activity','탐색은 초기 상태, 연산자, 목표 상태를 확실히 정의할 수 있을 때 쓴다. 강 건너기는 한 번 건너는 비용이 같으므로 너비 우선 탐색이 최소 횟수를 찾는다. 출발점과 목표가 없는 문제는 탐색에 맞지 않는다.',[
+ [1,'탐색은 초기 상태, 연산자, 목표 상태를 확실히 정의할 수 있는 문제에 쓴다.','','x1'],
+ [1,'농부의 강 건너기 문제는 한 번 건너는 비용이 모두 같으므로 너비 우선 탐색으로 최소 횟수의 방법을 찾을 수 있다.'],
+ [0,'모든 문제는 탐색으로 풀 수 있다.','출발점과 목표 상태를 정할 수 없는 문제는 탐색에 맞지 않는다.','x1'],
+ [0,'농부의 강 건너기 문제는 건너편에 있는 수를 어림값으로 쓰면 정보 이용 탐색으로 쉽게 풀린다.','하나를 도로 데려와야 하는 순간이 있어 그런 어림값은 오히려 길을 막는다. h(n)을 정하기 어려운 문제이다.']]);
+K('123','123g','평가 함수의 방향','#direction','비용형(작을수록 좋음: 남은 거리, 제자리에 없는 타일 수)은 최솟값을, 점수형(클수록 좋음: 승률, 제자리에 있는 타일 수)은 최댓값을 고른다. A*의 f = g + h에서 h는 g와 같은 방향, 같은 단위여야 한다.',[
+ [1,'「제자리에 있는 타일 수」처럼 클수록 좋은 점수형 평가 함수에서는 값이 가장 큰 노드를 고른다.'],
+ [0,'A* 탐색의 h(n)으로 「제자리에 있는 타일 수」를 그대로 써도 된다.','h는 g처럼 작을수록 좋은 비용형이어야 한다. 점수형은 8 − h처럼 바꾸어 써야 한다.']],true);
+
+/* 1-2-4 */
+K('124','124a','데이터·정보·지식','#knowledge','데이터 = 관찰·측정한 낱개의 기록. 정보 = 데이터를 목적에 맞게 정리해 지금 상황을 알려 주는 것. 지식 = 여러 정보에서 반복되는 관계를 뽑아 다음 상황에도 쓸 수 있게 한 것. 지식 표현 = 사람의 지식을 컴퓨터가 다룰 수 있는 형태로 적는 일.',[
+ [1,'데이터는 관찰하거나 측정한 낱개의 기록이어서 그 자체로는 뜻을 알기 어렵다.','','x1'],
+ [1,'지식은 여러 정보에서 반복되는 관계를 뽑아 정리한 것으로, 비슷한 다음 상황에도 쓸 수 있다.'],
+ [1,'지식 표현은 사람의 지식을 컴퓨터가 다룰 수 있는 형태로 바꿔 적는 일이다.'],
+ [0,'정보는 관찰하거나 측정한 낱개의 기록으로, 정리되기 전의 값이다.','그것은 데이터이다. 정보는 데이터를 목적에 맞게 정리해 지금 상황을 알려 준다.','x1']]);
+K('124','124b','규칙 기반 시스템과 전문가 시스템','#knowledge-rep','규칙 기반 시스템: 지식을 IF-THEN으로 저장, 지식 베이스 + 추론 엔진으로 구성. 전문가 시스템: 전문가의 지식을 규칙으로 담는다. 한계는 지식 획득 병목(사람이 규칙으로 옮기는 데 드는 시간과 비용), 장점은 추론 과정이 명확하다는 것.',[
+ [1,'규칙 기반 시스템은 지식을 IF-THEN 형식으로 저장하고, 조건이 충족되면 결론이나 행동을 낸다.'],
+ [1,'규칙 기반 시스템은 규칙과 사실을 저장하는 지식 베이스와 규칙을 적용하는 추론 엔진으로 이루어진다.'],
+ [1,'전문가의 지식을 사람이 규칙으로 옮기는 데 시간과 비용이 많이 드는 문제를 지식 획득 병목이라고 한다.'],
+ [1,'규칙 기반 방식은 판단 근거가 드러나므로 근거 설명이 필요한 분야에서 여전히 쓰인다.','','x1'],
+ [0,'전문가 시스템은 많은 데이터에서 규칙을 자동으로 학습한다.','전문가 시스템은 사람이 규칙을 직접 작성한다. 데이터에서 자동으로 학습하는 것은 기계학습이다.'],
+ [0,'규칙 기반 시스템은 규칙이 많아질수록 관계가 분명해지고 실행도 빨라진다.','규칙이 많아지면 관계가 모호해지고 실행이 느려진다.'],
+ [0,'기계학습은 규칙 기반 시스템보다 판단 근거를 설명하기 쉽다.','기계학습은 판단 근거를 설명하기 어렵다. 추론 과정이 명확한 것은 규칙 기반 쪽이다.','x1']]);
+K('124','124c','의미망과 프레임','#knowledge-rep','의미망: 개념을 노드로, 관계를 간선(is-a, has-a, can)으로 이은 그물망. 프레임: 대상에 대한 지식을 슬롯과 값의 쌍으로 묶은 표.',[
+ [1,'의미망은 개념을 노드로, 개념 사이의 관계를 간선으로 연결해 나타낸다.','','x1'],
+ [1,'프레임은 대상에 대한 지식을 슬롯과 값의 쌍으로 묶어 표 형태로 나타낸다.','','x1'],
+ [0,'프레임은 개념을 노드로, 관계를 화살표로 이어 그물망처럼 나타내는 방법이다.','그것은 의미망이다. 프레임은 슬롯과 값으로 된 표이다.','x1'],
+ [0,'의미망에서 「참새는 새의 한 종류이다」는 has-a 관계로 나타낸다.','종류 관계는 is-a이다. has-a는 「새는 날개를 가진다」 같은 관계이다.']]);
+K('124','124d','추론과 그 한계','#inference','추론 = 사실과 규칙을 맞대어 적혀 있지 않던 새 사실을 얻는 과정. 얻은 결론은 다음 규칙의 조건이 될 수 있다. 한계: 규칙과 사실이 참일 때만 결론이 참이다, 맞는 규칙이 없으면 결론을 내지 못하고 멈춘다, 규칙은 사람이 다 적어야 한다.',[
+ [1,'추론으로 얻은 결론은 다시 사실이 되어 다음 규칙의 조건으로 쓰일 수 있다.'],
+ [1,'추론의 결론은 규칙과 사실이 참일 때에만 참이며, 추론 자체는 틀린 규칙을 알려 주지 않는다.','','x1'],
+ [1,'규칙 기반 시스템은 상황에 맞는 규칙이 지식 베이스에 없으면 결론을 내지 못한다.','','x2'],
+ [0,'규칙 기반 시스템은 규칙에 없는 상황을 만나면 비슷한 규칙으로 추측해 결론을 낸다.','추측하지 않고 결론을 내지 못한 채 멈춘다.','x2'],
+ [0,'추론 과정에서 규칙이 틀렸다면 추론 엔진이 이를 찾아내 바로잡는다.','추론 자체는 오류를 알려 주지 않으며, 틀린 규칙은 결론도 함께 틀리게 만든다.','x1']]);
+K('124','124e','논리 표현과 전건 긍정','#logic-rep','명제 논리: 참·거짓인 문장 전체가 단위(P → Q). 술어 논리: 객체와 술어를 나누고 한정자 ∀(모든), ∃(어떤)를 쓴다. 전건 긍정: P → Q와 P가 참이면 Q가 참.',[
+ [1,'전건 긍정은 P → Q와 P가 참일 때 Q가 참이라고 결론 내리는 추론 규칙이다.','','x1'],
+ [1,'술어 논리는 객체와 술어를 나누어 표현하며 ∀, ∃ 같은 한정자를 쓴다.','','x2'],
+ [0,'P → Q와 Q가 참이면 전건 긍정에 따라 P가 참이라고 결론 내릴 수 있다.','전건 긍정은 P → Q와 P에서 Q를 얻는 규칙이다. Q에서 P를 얻는 것은 해당하지 않는다.','x1'],
+ [0,'명제 논리에서는 「모든」, 「어떤」을 뜻하는 한정자를 사용한다.','한정자는 술어 논리에서 쓴다.','x2']],true);
+K('124','124f','Wumpus World','#wumpus-world','냄새 → 인접한 칸 어딘가에 Wumpus, 바람 → 인접한 칸 어딘가에 함정, 반짝임 → 현재 칸에 금. 방문한 칸은 안전하다는 기억으로 남은 칸을 좁힌다.',[
+ [1,'Wumpus World에서 바람을 느끼면 인접한 칸 가운데 어딘가에 함정이 있다고 추론한다.'],
+ [1,'Wumpus World에서 반짝임은 현재 칸에 금이 있다는 단서이다.'],
+ [0,'Wumpus World에서 냄새를 맡으면 현재 칸에 Wumpus가 있다고 추론한다.','냄새는 인접한 칸 어딘가에 Wumpus가 있다는 단서이다.']],true);
+
+/* Ⅰ단원 사례·짝짓기·순서 */
+G({id:'c111a',note:'111',cid:'111d',kind:'A',mode:'pick',
+ pstem:x=>x==='인공지능'?'인공지능이 적용된 사례만을 〈보기〉에서 있는 대로 고른 것은?':'사람이 정한 순서만 실행하는 자동화 사례만을 〈보기〉에서 있는 대로 고른 것은?',
+ cats:{'자동화':['정해진 시각이 되면 켜지는 전등','설정한 시간만큼 밥을 짓는 밥솥','벽에 부딪히면 방향을 트는 청소기','설정 온도가 될 때까지 바람을 내는 에어컨'],
+  '인공지능':['쌀의 양과 수분을 재서 불과 시간을 스스로 정하는 밥솥','집 지도를 만들어 시간이 덜 드는 경로를 짜는 청소기','사람의 위치와 선호 온도를 보고 바람의 방향과 세기를 정하는 에어컨','사고가 난 도로를 피해 새 길을 제안하는 길 안내 앱']}});
+G({id:'c111b',note:'111',cid:'111c',kind:'A',mode:'match',mstem:'(가)~(다)에 해당하는 인공지능의 특성을 옳게 짝지은 것은?',
+ cats:{'지각':['카메라로 앞차와 신호등을 알아본다.','마이크로 들어온 목소리를 구별한다.'],'학습':['주행 기록에서 대처 방법을 익힌다.','많은 데이터에서 반복되는 패턴을 찾아낸다.'],
+  '추론·예측':['앞차가 곧 멈출지 헤아린다.','관측 자료로 내일 날씨를 짐작한다.'],'문제 해결':['여러 경로를 비교해 가장 나은 길을 고른다.','속도와 차선을 정해 목적지까지 간다.']}});
+G({id:'c112a',note:'112',cid:'112c',kind:'A',mode:'pick',
+ pstem:x=>'지능 에이전트의 '+x+'에 해당하는 것만을 〈보기〉에서 있는 대로 고른 것은?',
+ cats:{'센서':['카메라','마이크','지문 센서','습도 센서'],'구동기':['바퀴 모터','로봇 팔','스피커','경보 장치','도어락']}});
+G({id:'c112b',note:'112',cid:'112d',kind:'A',mode:'match',mstem:'(가)~(다)에 쓰인 인공지능의 판단 방법을 옳게 짝지은 것은?',
+ cats:{'탐색':['로봇 청소기가 방을 도는 순서를 정한다.','체스 프로그램이 가능한 수를 펼쳐 다음 수를 고른다.'],
+  '지식 표현과 추론':['「카펫 위에서는 물걸레를 올린다」는 규칙을 적어 두고 적용한다.','전문가의 진단 지식을 IF-THEN 규칙으로 담아 결론을 낸다.'],
+  '기계학습':['먼지 사진 수천 장에서 먼지의 패턴을 익힌다.','스팸 메일 데이터에서 스팸의 특징을 스스로 찾는다.']}});
+G({id:'c112c',note:'112',cid:'112a',kind:'A',mode:'match',mstem:'(가)~(다)가 인공지능이 일하는 세 단계 가운데 어디에 해당하는지 옳게 짝지은 것은?',
+ cats:{'인식':['마이크로 「불 꺼 줘」라는 소리를 받아들인다.','카메라로 방문자의 얼굴을 찍는다.'],'판단':['들은 말이 조명을 끄라는 뜻인지 가려낸다.','찍힌 얼굴이 가족인지 낯선 사람인지 가려낸다.'],
+  '행동':['조명의 전원을 끈다.','문을 열거나 경보를 울린다.']}});
+O({id:'o112',note:'112',cid:'112b',stem:'(가)~(다)는 A/D 변환의 세 과정이다. 순서대로 옳게 나열한 것은?',
+ steps:['샘플링: 신호를 일정한 간격으로 끊는다.','양자화: 끊은 값에 가까운 정수를 매긴다.','부호화: 매긴 값을 이진수로 적는다.']});
+G({id:'c121',note:'121',cid:'121b',kind:'A',mode:'match',mstem:'(가)~(다)가 탐색 문제의 요소 가운데 무엇에 해당하는지 옳게 짝지은 것은?',
+ cats:{'상태':['8-퍼즐에서 아홉 칸 판 전체의 배치','미로에서 지금 있는 칸의 좌표'],
+  '연산자':['8-퍼즐에서 빈칸을 상하좌우로 옮기기','하노이의 탑에서 맨 위 원판을 다른 기둥으로 옮기기','농부가 혼자 또는 하나를 데리고 강을 건너기'],
+  '초기 상태':['강 건너기에서 넷이 모두 왼쪽 강가에 있는 처음 장면'],
+  '목표 상태':['강 건너기에서 넷이 모두 오른쪽 강가에 있는 장면','4-Queen에서 서로 공격하지 않게 넷을 모두 놓은 배치']}});
+G({id:'c123',note:'123',cid:'123b',kind:'C',mode:'match',mstem:'(가)~(다)에 해당하는 탐색 알고리즘을 옳게 짝지은 것은?',
+ cats:{'너비 우선 탐색':['같은 레벨의 노드를 모두 확인한 뒤 다음 레벨로 내려간다.'],'깊이 우선 탐색':['한 갈래를 끝까지 내려간 뒤 되돌아와 다른 갈래를 본다.'],
+  '최상 우선 탐색':['h(n)이 가장 작은 노드를 고르고, 고르지 않은 후보는 남겨 둔다.'],'A* 탐색':['지나온 비용과 남은 거리의 어림값을 더한 값이 가장 작은 노드를 고른다.'],
+  '언덕 등반 탐색':['지금보다 나은 쪽으로만 움직이고, 고르지 않은 후보는 버린다.']}});
+G({id:'c124a',note:'124',cid:'124a',kind:'A',mode:'match',mstem:'(가)~(다)를 데이터, 정보, 지식으로 옳게 구분한 것은?',
+ cats:{'데이터':['「6월 3일 대출 42권」이라는 기록 한 줄','오전 9시에 잰 교실 온도 26.5℃'],
+  '정보':['요일별로 묶어 보니 금요일 대출이 가장 많았다는 정리','이번 주 급식 잔반이 수요일에 가장 많았다는 정리'],
+  '지식':['시험이 끝난 주에는 대출이 늘어난다는, 여러 번 되풀이된 관계','면 요리가 나오는 날에는 잔반이 줄어든다는, 여러 번 되풀이된 관계']}});
+G({id:'c124b',note:'124',cid:'124c',kind:'A',mode:'match',mstem:'(가)~(다)에 쓰인 지식 표현 방법을 옳게 짝지은 것은?',
+ cats:{'규칙':['「IF 충혈 AND 눈곱 THEN 결막염」처럼 조건과 결론으로 적는다.','「IF 미세 먼지가 나쁨 THEN 창문을 닫는다」처럼 적는다.'],
+  '의미망':['「참새 → 새 → 동물」처럼 개념을 노드로, 관계를 화살표로 잇는다.','「새 —has-a→ 날개」처럼 개념 사이의 관계를 간선으로 나타낸다.'],
+  '프레임':['학생에 대해 이름, 학년, 동아리 슬롯에 값을 채운 표로 적는다.','자동차에 대해 제조사, 색상, 연식 슬롯과 값을 묶어 적는다.']}});
+
+/* ---------- Ⅱ단원: 인공지능과 학습 (Ⅱ-2 인공신경망과 딥러닝 단원은 범위 밖: 노트 222, 223은 00-util.js의 OFFN으로 꺼 둠) ---------- */
+N('211','g21','기계학습과 문제 해결 과정','2-1-1.기계학습과-문제-해결-과정.html','기계학습');
+N('212','g21','데이터 수집과 정형·비정형 데이터','2-1-2.데이터-수집과-정형-비정형-데이터.html','정형 데이터와 비정형 데이터');
+N('213','g21','데이터의 속성','2-1-3.데이터의-속성.html');
+N('214','g21','데이터 탐색과 시각화','2-1-4.데이터-탐색과-시각화.html');
+N('215','g21','데이터 전처리','2-1-5.데이터-전처리.html');
+N('216','g21','기계학습 유형과 알고리즘 선정','2-1-6.기계학습-유형과-알고리즘-선정.html','기계학습의 유형과 알고리즘');
+N('217','g21','모델 생성과 성능 평가','2-1-7.모델-생성과-성능-평가.html','모델의 생성과 성능 평가');
+N('222','g22','딥러닝 활용 ① 컴퓨터 비전','2-2-2.컴퓨터-비전.html','컴퓨터 비전');
+N('223','g22','딥러닝 활용 ② 음성 인식과 언어 이해','2-2-3.음성-인식과-언어-이해.html','음성 인식과 언어 이해');
+
+/* 2-1-1 */
+K('211','211a','인공지능·기계학습·딥러닝의 관계','#hierarchy','인공지능 ⊃ 기계학습 ⊃ 딥러닝. 인공지능을 만드는 세 갈래(탐색, 지식 표현과 추론, 기계학습)는 경쟁 관계가 아니다. 탐색으로 수를 고르는 체스 프로그램은 기계학습의 예가 아니다.',[
+ [1,'딥러닝은 기계학습에 포함되고, 기계학습은 인공지능에 포함된다.','','x1'],
+ [1,'탐색, 지식 표현과 추론, 기계학습은 경쟁 관계가 아니며 문제의 조건에 따라 알맞은 방법이 달라진다.'],
+ [0,'기계학습은 딥러닝의 한 종류이다.','포함 관계는 인공지능 ⊃ 기계학습 ⊃ 딥러닝이다.','x1'],
+ [0,'데이터 학습 없이 탐색으로 다음 수를 고르는 체스 프로그램은 기계학습의 대표적인 예이다.','탐색 기반 인공지능의 예이며 기계학습이 아니다.']]);
+K('211','211b','규칙 기반과 학습 기반','#concept','전통적 프로그래밍은 사람이 규칙을 입력으로 넣고, 기계학습은 데이터에서 규칙을 결과로 얻는다. 모델은 학습 전에 규칙을 가지고 있지 않다.',[
+ [1,'전통적인 프로그래밍에서는 규칙이 입력이고, 기계학습에서는 규칙이 결과로 얻어진다.'],
+ [1,'기계학습으로 찾은 규칙은 새 데이터로 다시 학습시켜 고칠 수 있다.'],
+ [0,'기계학습 모델은 학습을 시작하기 전에 사람이 넣어 준 규칙을 이미 가지고 있다.','모델은 학습 전에 규칙을 가지고 있지 않으며, 규칙은 데이터에서 찾는다.']]);
+K('211','211c','기계학습을 쓸지 판단하기','#when','판단 기준: 규칙을 사람이 미리 적어 낼 수 있는가. 규칙이 분명하고 바뀌지 않으면 기계학습이 필요 없다. 규칙을 적기 어렵거나 계속 바뀌는 문제에 쓰되, 데이터가 충분히 쌓여 있어야 한다.',[
+ [1,'기계학습을 쓸지 판단하는 기준은 규칙을 사람이 미리 적어 낼 수 있는지이다.'],
+ [1,'기계학습은 데이터 수집과 학습에 시간과 비용이 들므로, 간단한 방법으로 풀리는 문제에 쓰면 손해이다.'],
+ [0,'연체료 계산처럼 규칙이 분명하고 바뀌지 않는 문제일수록 기계학습이 필요하다.','그런 문제는 규칙으로 풀면 되므로 기계학습이 필요 없다.']]);
+K('211','211d','기계학습 문제 해결 과정과 데이터','#process','여섯 단계: 문제 정의 → 데이터 수집 → 데이터 전처리 → 유형·알고리즘 선정 → 모델 생성 → 성능 평가. 데이터는 양보다 정확성과 대표성이 중요하다(Garbage In, Garbage Out). 한쪽으로 치우친 데이터가 데이터 편향이다.',[
+ [1,'문제 정의는 목표와 필요한 데이터를 분명히 적는 단계이다.'],
+ [1,'데이터는 양이 많은 것보다 값이 정확하고 상황을 고르게 대표하는 것이 중요하다.','','x1'],
+ [1,'데이터 수집 방법에는 센서 측정, 설문·인터뷰, 크롤링, 공개 데이터 내려받기 등이 있다.'],
+ [0,'기계학습 문제 해결 과정은 데이터 수집에서 시작하며, 문제 정의는 모델을 만든 뒤에 한다.','문제 정의가 가장 먼저이다. 문제가 흐릿하면 쓸 수 없는 데이터만 쌓인다.'],
+ [0,'한쪽으로 치우친 데이터라도 양이 충분히 많으면 치우치지 않은 판단을 내린다.','치우친 데이터는 양이 많아도 치우친 판단을 낳는다.','x1']]);
+K('211','211e','지도·비지도·강화학습','#learning-methods','지도학습: 입력과 정답(레이블)을 함께 준다 → 회귀, 분류. 비지도학습: 정답 없이 비슷한 것끼리 묶는다 → 군집. 강화학습: 행동의 결과로 보상이나 벌점을 주어 스스로 익히게 한다.',[
+ [1,'지도학습은 문제(입력)와 정답(레이블)을 함께 주고 학습시키는 방법이다.','','x1'],
+ [1,'강화학습은 행동의 결과로 보상이나 벌점을 주어 가장 좋은 방법을 스스로 익히게 한다.'],
+ [1,'군집에서 만들어진 그룹의 이름은 사람이 나중에 붙인다.'],
+ [0,'비지도학습은 입력과 정답을 함께 주고 학습시키는 방법이다.','그것은 지도학습이다. 비지도학습은 정답 없이 데이터만 준다.','x1'],
+ [0,'이름표(레이블)가 없는 사진 데이터만으로도 지도학습을 할 수 있다.','레이블이 없으면 지도학습을 쓸 수 없다. 이름표 없이 묶는 일은 비지도학습의 영역이다.'],
+ [0,'로지스틱 회귀는 이름처럼 연속된 숫자를 예측하는 회귀 알고리즘이다.','이름에 회귀가 들어가지만 분류에 쓰인다.']]);
+K('211','211f','추천 시스템','#algorithm','콘텐츠 기반 필터링: 내용의 특징이 비슷한 것을 추천한다. 협업 기반 필터링: 취향이 비슷한 다른 사용자가 고른 것을 추천한다.',[
+ [1,'「이 책을 산 사람들이 함께 산 책」을 보여 주는 것은 협업 기반 필터링에 가깝다.'],
+ [0,'장르와 주제가 비슷한 영상을 추천하는 것은 협업 기반 필터링이다.','내용의 특징으로 추천하므로 콘텐츠 기반 필터링이다.']],true);
+
+/* 2-1-2 */
+K('212','212a','정형 데이터','#structured','정형 데이터 = 항목과 형식을 미리 정해 그 틀(행과 열의 표)에 맞춰 저장한 데이터. 표의 열 하나하나가 속성이다. 검색, 수정, 삽입이 쉽다. 예: 스프레드시트, CSV 파일, 관계형 데이터베이스.',[
+ [1,'정형 데이터는 항목과 형식을 미리 정해 두고 그 틀에 맞춰 저장한 데이터이다.','','x1'],
+ [1,'정형 데이터는 행과 열로 된 표로 표현되며, 표의 열 하나하나를 속성이라고 한다.'],
+ [1,'정형 데이터는 검색, 수정, 삽입이 쉽다.'],
+ [0,'정형 데이터는 사진이나 녹음처럼 내용 전체가 하나의 값이 되는 데이터이다.','그것은 비정형 데이터이다.','x1']]);
+K('212','212b','비정형 데이터','#unstructured','비정형 데이터 = 미리 정한 항목 틀 없이 내용 전체가 하나의 값이 되는 데이터(사진, 녹음, 글, 영상). 규칙이 없는 것이 아니라 그 규칙이 표의 열처럼 미리 정해져 있지 않을 뿐이다.',[
+ [1,'비정형 데이터는 미리 정한 항목 틀 없이 내용 전체가 하나의 값이 되는 데이터이다.'],
+ [1,'사진 속 물체 인식이나 음성을 글로 옮기는 기능은 비정형 데이터 처리 기술을 바탕으로 한다.'],
+ [0,'비정형 데이터는 아무런 규칙이 없는 데이터를 뜻한다.','규칙이 없다는 뜻이 아니라, 그 규칙이 표의 열처럼 미리 정해져 있지 않다는 뜻이다.'],
+ [0,'내용이 같다면 택배 송장을 찍은 사진과 그 내용을 옮겨 적은 표는 모두 정형 데이터이다.','내용이 같아도 사진은 비정형 데이터이고 옮겨 적은 표는 정형 데이터이다.']]);
+K('212','212c','정형과 비정형의 비교','#comparison','전체 데이터 가운데 정형은 약 20%, 비정형은 약 80%로 어림한다. 정형은 저장 공간이 작고 관리가 쉬우며 전처리가 비교적 쉽다. 비정형은 숫자 배열로 바꾸는 등 별도 처리가 필요하다.',[
+ [1,'전 세계 데이터에서는 비정형 데이터가 정형 데이터보다 훨씬 많은 것으로 어림한다.','','x1'],
+ [1,'비정형 데이터는 기계학습에 쓰려면 숫자 배열로 바꾸는 등 별도의 처리가 필요하다.','','x2'],
+ [1,'정형 데이터는 비정형 데이터보다 저장 공간이 상대적으로 작고 관리가 쉽다.'],
+ [0,'전 세계 데이터의 약 80%는 정형 데이터인 것으로 어림한다.','정형이 약 20%, 비정형이 약 80%이다.','x1'],
+ [0,'정형 데이터와 비정형 데이터는 기계학습에서 전처리 방법이 같다.','데이터 유형에 따라 전처리 방법이 달라진다.','x2']]);
+K('212','212d','반정형 데이터와 공개 데이터','#semi','반정형 데이터: 행과 열 구조는 없지만 태그나 키 같은 구조 정보를 데이터와 함께 담는다(XML, HTML, JSON). 공개 데이터도 이용 조건을 확인하고 써야 한다.',[
+ [1,'JSON은 키와 값의 쌍으로 이루어진 반정형 데이터 형식이다.'],
+ [1,'공개된 데이터라도 출처 표시 같은 이용 조건을 확인하고 써야 한다.'],
+ [0,'반정형 데이터는 정형 데이터처럼 행과 열로 완전히 정리되어 있다.','행과 열 구조는 없고, 태그나 키 같은 구조 정보를 데이터와 함께 담는다.']],true);
+
+/* 2-1-3 */
+K('213','213a','데이터와 속성','#attributes','속성 = 데이터가 가진 성질로, 데이터를 서로 구별하게 해 준다. 표에서 행은 데이터 하나, 열은 속성, 칸의 값은 속성값이다. 모든 속성이 문제 해결에 필요한 것은 아니다.',[
+ [1,'데이터 속성은 데이터가 가진 성질로, 데이터를 서로 구별하게 해 준다.'],
+ [1,'표에서 행은 데이터 하나를, 열은 속성을 나타낸다.','','x1'],
+ [1,'설문의 감상평처럼 글로 된 응답도 데이터에 해당한다.'],
+ [0,'표에서 열은 데이터 하나를, 행은 속성을 나타낸다.','행이 데이터, 열이 속성이다.','x1'],
+ [0,'모든 데이터가 같은 값을 갖는 속성일수록 데이터를 구별하는 데 쓸모가 크다.','모두 같은 값이면 구별하는 데 쓸모가 적다.']]);
+K('213','213b','속성의 유형','#attribute-types','수치형(더하기와 평균이 뜻을 가짐): 연속형(측정해서 얻고 사이 값이 얼마든지 있음), 이산형(세어서 얻음). 범주형(갈래를 나타냄): 순위형(순서 있음), 명목형(순서 없음). 숫자로 적혀 있어도 학번은 범주형이다.',[
+ [1,'수치형 속성은 더하거나 평균을 내는 것이 뜻을 가지는 속성이다.'],
+ [1,'연속형 속성은 두 값 사이에 값이 얼마든지 있으며 주로 측정으로 얻는다.','','x1'],
+ [1,'순위형 속성은 갈래 사이에 순서가 있고, 명목형 속성은 순서가 없다.','','x2'],
+ [1,'학번은 숫자로 적혀 있지만 범주형 속성이다.','','x3'],
+ [0,'숫자로 적혀 있는 속성은 모두 수치형 속성이다.','학번처럼 더하고 평균 내는 것이 말이 안 되는 속성은 범주형이다.','x3'],
+ [0,'혈액형은 갈래 사이에 순서가 있는 순위형 속성이다.','혈액형은 순서가 없는 명목형이다.','x2'],
+ [0,'이산형 속성은 두 값 사이에 값이 얼마든지 있는 속성이다.','그것은 연속형이다. 이산형은 이웃한 두 값 사이에 다른 값이 없다.','x1'],
+ [0,'나이는 정수로 적으므로 이산형 속성으로 보는 것이 일반적이다.','17.5세처럼 중간값이 있으므로 보통 연속형으로 본다.']]);
+K('213','213c','독립 변수와 종속 변수','#variables','독립 변수 = 답을 가늠하는 근거(모델의 입력). 종속 변수 = 맞히려는 속성(예측 대상). 같은 속성도 문제에 따라 역할이 바뀐다. 독립 = 원인, 종속 = 결과라고 외우면 안 된다.',[
+ [1,'독립 변수는 모델의 입력값이고, 종속 변수는 모델이 예측하려는 대상이다.'],
+ [1,'붓꽃 데이터에서 품종을 맞히는 문제의 종속 변수는 품종이다.','','x1'],
+ [1,'같은 속성이라도 문제를 어떻게 정의하느냐에 따라 독립 변수가 되기도 하고 종속 변수가 되기도 한다.'],
+ [0,'독립 변수는 항상 원인이고 종속 변수는 항상 결과이다.','두 변수를 나누는 기준은 문제를 어떻게 정의했는지이다. 인과는 따로 확인해야 한다.'],
+ [0,'공부 시간으로 시험 성적을 예측할 때 독립 변수는 시험 성적이다.','근거가 되는 공부 시간이 독립 변수이고, 시험 성적은 종속 변수이다.'],
+ [0,'붓꽃 데이터에서 품종을 맞히는 문제의 독립 변수는 품종이다.','독립 변수는 꽃받침과 꽃잎의 길이와 너비이고, 품종은 종속 변수이다.','x1']]);
+K('213','213d','붓꽃 데이터','#iris','붓꽃(Iris) 데이터: 150개, 세 품종(setosa, versicolor, virginica)이 50개씩. 속성은 꽃받침과 꽃잎의 길이와 너비, 품종(그리고 Id).',[
+ [1,'붓꽃 데이터는 세 품종이 50개씩, 모두 150개로 이루어져 있다.']]);
+
+/* 2-1-4 */
+K('214','214a','그래프 고르기','#viz-concept','막대그래프: 갈래끼리 크기 비교. 선그래프: 시간에 따른 변화. 산점도: 두 수치의 관계. 히스토그램과 상자 그림: 한 수치의 분포. 워드 클라우드: 글 속에 자주 나온 낱말(빈도만 보여 준다).',[
+ [1,'막대그래프는 항목끼리 상대적인 크기를 비교할 때 쓴다.'],
+ [1,'선그래프는 시간에 따라 값이 늘고 줄어드는 추이를 볼 때 쓴다.'],
+ [1,'워드 클라우드에서 낱말의 크기는 빈도만 보여 주며, 그 말이 긍정인지 부정인지는 알려 주지 않는다.','','x1'],
+ [0,'반별 체육복 주문 수처럼 범주끼리 비교할 때에는 점을 선으로 이은 선그래프가 가장 알맞다.','범주끼리 잇는 것은 뜻이 맞지 않으므로 막대그래프가 낫다.'],
+ [0,'워드 클라우드에서 크게 그려진 낱말은 긍정적인 뜻으로 쓰인 말이다.','크기는 빈도만 나타낸다.','x1']]);
+K('214','214b','산점도와 상관관계','#scatter','산점도는 두 수치 속성의 관계와 이상치를 보여 준다. 함께 움직인다고(상관관계) 한쪽이 원인(인과관계)인 것은 아니다. 이상치가 곧 잘못된 값은 아니다.',[
+ [1,'산점도는 두 수치 속성의 값이 만나는 위치에 점을 찍어 두 속성의 관계를 보여 준다.'],
+ [1,'산점도에서 두 속성이 함께 움직여 보여도 한쪽이 다른 쪽의 원인이라고 단정할 수 없다.','','x1'],
+ [1,'이상치는 실제로 일어난 일을 기록한 값일 수도 있다.','','x2'],
+ [0,'산점도에서 상관관계가 높게 나타나면 두 속성 사이에 인과관계가 있다고 결론 내릴 수 있다.','공통 원인이 있을 수 있으며 산점도만으로는 원인을 알 수 없다.','x1'],
+ [0,'산점도에서 흐름과 동떨어진 이상치는 모두 잘못 기록된 값이다.','이상치가 곧 잘못된 값은 아니다.','x2']]);
+K('214','214c','히스토그램과 상자 그림','#distribution','히스토그램: 수치를 구간으로 나눠 구간별 개수를 막대로 나타낸다(막대 사이 공백 없음, 순서 고정). 상자 그림: 최솟값, Q1, 중앙값, Q3, 최댓값으로 분포를 요약한다. 수염 끝은 이상치를 뺀 최소·최대이다. 이상치 기준: Q1 − 1.5 × IQR보다 작거나 Q3 + 1.5 × IQR보다 큰 값(IQR = Q3 − Q1).',[
+ [1,'히스토그램은 값의 범위를 일정한 폭의 구간으로 나누고 구간마다 데이터의 개수를 막대로 나타낸다.'],
+ [1,'상자 그림에서 수염의 끝은 이상치를 뺀 값 가운데 가장 작은 값과 가장 큰 값이다.','','x1'],
+ [1,'상자 그림에서 상자의 길이가 길수록 가운데 절반의 값이 넓게 퍼져 있다.'],
+ [1,'사분위수 범위(IQR)는 Q3에서 Q1을 뺀 값이다.'],
+ [1,'상자 그림에서는 Q3 + 1.5 × IQR보다 큰 값을 이상치로 본다.'],
+ [0,'히스토그램의 막대는 막대그래프처럼 순서를 자유롭게 바꾸어도 된다.','히스토그램의 막대는 값의 크기 순서대로 고정되어 있다.'],
+ [0,'상자 그림에서 수염의 끝은 이상치를 포함한 전체 데이터의 최솟값과 최댓값이다.','이상치를 뺀 값 가운데 최소와 최대이다.','x1'],
+ [0,'이상치 기준에 쓰는 1.5라는 값은 수학적으로 계산되어 나온 값이다.','널리 쓰이는 관례일 뿐이다.'],
+ [0,'히스토그램은 구간을 잘게 나눌수록 분포의 흐름이 항상 더 잘 보인다.','너무 잘게 자르면 울퉁불퉁해져 흐름이 보이지 않는다.']]);
+K('214','214d','붓꽃 시각화와 속성 고르기','#iris-viz','붓꽃은 꽃잎 길이와 꽃잎 너비 조합에서 세 품종이 가장 뚜렷하게 나뉜다. 꽃받침 두 속성만으로는 setosa만 떨어지고 나머지 두 품종이 겹친다. 시각화는 기계학습에 쓸 핵심 속성을 찾는 근거가 된다.',[
+]); /* 진술은 뺐다. 예전 오답 카드가 이 개념의 외울 것을 보여 줄 수 있게 이름표만 남긴다 */
+K('214','214e','오렌지의 속성 역할','#orange','feature = 독립 변수, target = 종속 변수, meta = 예측에는 쓰지 않지만 표에 남기는 값, skip = 분석에서 제외(표에서도 사라짐). 결측치 = 누락된 값.',[
+ [1,'오렌지에서 예측하려는 종속 변수의 역할은 target으로 지정한다.'],
+ [1,'오렌지에서 meta로 지정한 속성은 예측에는 쓰이지 않지만 데이터 테이블에는 남는다.','','x1'],
+ [0,'오렌지에서 skip으로 지정한 속성은 예측에만 쓰이지 않을 뿐 데이터 테이블에는 그대로 보인다.','skip은 분석에서 제외되어 테이블에서도 사라진다. 테이블에 남는 것은 meta이다.','x1']]);
+
+/* 2-1-5 */
+K('215','215a','전처리와 데이터 통합','#integrate','전처리 = 수집한 데이터를 기계학습에 쓸 수 있는 형태로 정리하는 일(정해진 순서나 정답은 없다). 행 병합: 위아래로 잇기, 열 병합: 옆으로 붙이기. 조인: 키를 기준으로 줄을 짝지어 붙이기. 내부 조인은 양쪽에 다 있는 줄만 남기고, 외부 조인은 줄을 모두 남겨 빈칸이 새로 생긴다.',[
+ [1,'내부 조인은 두 표에 모두 있는 줄만 남기므로 한쪽에만 있던 줄은 사라진다.'],
+ [1,'외부 조인을 하면 다른 표에 없던 자리에 빈칸이 새로 생긴다.','','x1'],
+ [1,'조인은 두 표에서 같은 대상을 가리키는 열(키)을 기준으로 줄을 짝지어 붙인다.'],
+ [1,'전처리에는 정해진 순서나 정답이 없으며, 문제와 데이터에 따라 기준이 달라진다.'],
+ [0,'외부 조인은 빈칸을 없애 주므로 결측치 처리가 필요 없어진다.','외부 조인은 빈칸을 새로 만들며, 그 빈칸은 결측치로 처리해야 한다.','x1'],
+ [0,'같은 항목을 가진 표를 위아래로 이어 붙이는 것을 열 병합이라고 한다.','위아래로 잇는 것은 행 병합이다. 열 병합은 항목을 옆으로 붙인다.']]);
+K('215','215b','결측치 처리','#missing','결측치 = 있어야 할 자리에 값이 없는 것. 모르는 빈칸과 0을 뜻하는 빈칸을 먼저 구분한다. 삭제는 데이터를 잃고, 대푯값(평균·중앙값·최빈값)으로 채우면 값이 가운데로 몰려 퍼짐이 좁아 보인다. 0으로 채우는 것은 빈칸이 정말 0을 뜻할 때만 맞다.',[
+ [1,'결측치는 있어야 할 자리에 값이 없는 것이다.'],
+ [1,'결측치를 평균 같은 대푯값으로 채우면 값이 가운데로 몰려 퍼짐이 좁아 보인다.'],
+ [1,'측정하지 못해 생긴 빈칸과 0을 뜻하는 빈칸은 처리 방법이 달라야 한다.','','x1'],
+ [0,'빈칸은 값이 없다는 뜻이므로 언제나 0으로 채우는 것이 알맞다.','0으로 채우는 것은 빈칸이 정말 0을 뜻할 때만 맞다.','x1'],
+ [0,'결측치가 있는 줄을 삭제하는 것은 데이터를 잃지 않는 가장 안전한 방법이다.','삭제하면 데이터를 잃는다. 빠지는 줄이 한쪽으로 치우치면 남은 데이터가 전체를 대표하지 못한다.']]);
+K('215','215c','이상치 처리','#outlier','이상치 = 다른 값들의 범위에서 혼자 멀리 떨어진 값. 이상치가 곧 잘못된 값은 아니다. 지우기(있을 수 없는 값), 고치기(원래 값을 짐작할 수 있을 때), 그대로 두기(실제로 일어난 일) 가운데 무엇을 할지는 그 분야를 아는 사람이 판단한다.',[
+ [1,'이상치를 지울지, 고칠지, 그대로 둘지는 그 값이 왜 튀었는지를 보고 정한다.'],
+ [1,'올림픽 세계 신기록처럼 실제로 일어난 일이라면 이상치로 잡혀도 지우면 안 된다.','','x1'],
+ [1,'도난 카드 결제 찾기처럼 이상치를 찾는 것 자체가 목적인 경우를 이상치 탐지라고 한다.'],
+ [0,'이상치는 잘못 기록된 값이므로 발견하면 모두 지워야 한다.','이상치는 오류일 수도, 실제로 일어난 드문 사건일 수도 있다.','x1'],
+ [0,'이상치를 어떻게 처리할지는 통계 계산만으로 정해진다.','그 분야를 아는 사람이 데이터가 만들어진 과정을 검토해서 판단한다.']]);
+K('215','215d','정규화와 표준화','#transform','정규화(최소-최대) = (값 − 최솟값) ÷ (최댓값 − 최솟값), 결과는 0~1. 표준화 = (값 − 평균) ÷ 표준 편차, 위아래 한계가 없다. 둘 다 분포의 모양은 바꾸지 않는다. 거리를 계산하는 방법(k-NN, k-평균, SVM)에 필요하다. 기준값은 학습 데이터에서 정한다.',[
+ [1,'최소-최대 정규화를 하면 값이 0과 1 사이로 바뀐다.','','x1'],
+ [1,'표준화한 값은 평균에서 표준 편차 몇 개만큼 떨어져 있는지를 뜻한다.'],
+ [1,'정규화에 쓰는 최솟값과 최댓값은 학습 데이터에서 정하고 새 데이터에도 그대로 쓴다.'],
+ [1,'값의 범위를 맞추는 일은 이상치를 처리한 뒤에 해야 한다.'],
+ [0,'정규화나 표준화를 하면 한쪽으로 치우친 분포의 모양이 고르게 바뀐다.','두 방법 모두 분포의 모양은 바꾸지 않는다.'],
+ [0,'정규화는 어떤 알고리즘을 쓰든 반드시 해야 하는 절차이다.','거리를 계산하는 알고리즘에 주로 필요하다. 선형 회귀와 의사결정트리는 덜 민감하다.'],
+ [0,'표준화한 값은 항상 0과 1 사이에 있다.','표준화에는 위아래 한계가 없다. 0과 1 사이가 되는 것은 정규화이다.','x1']]);
+K('215','215e','범주형 인코딩','#encoding','더미 인코딩: 범주마다 열을 만들어 해당하면 1, 아니면 0을 적는다(순서 없는 범주). 순서 인코딩: 순서 있는 범주를 정수로 바꾼다(S = 1, M = 2, L = 3). 순서 없는 범주에 순서 인코딩을 쓰면 없는 순서가 생긴다.',[
+ [1,'더미 인코딩은 범주마다 열을 만들고 해당하면 1, 아니면 0을 적는다.','','x1'],
+ [1,'순서 인코딩으로 바뀐 숫자는 순서만 뜻하며 간격이나 배수 관계를 뜻하지 않는다.'],
+ [0,'통학 수단처럼 순서가 없는 범주에는 순서 인코딩이 알맞다.','없는 순서가 생기므로 더미 인코딩을 쓴다.'],
+ [0,'더미 인코딩은 범주가 많아져도 열이 하나로 유지된다.','범주가 많으면 열이 늘어난다. 열이 하나로 유지되는 것은 순서 인코딩이다.','x1']]);
+K('215','215f','이미지 데이터와 임베딩','#practice','비정형 데이터(이미지)는 임베딩으로 숫자 배열로 바꾸어 쓴다. 이미지 한 장이 한 행, 숫자 배열이 그 행의 속성이 된다. 파일 크기나 가로·세로 픽셀 같은 메타데이터는 이미지의 특징이 아니다.',[
+ [1,'이미지 임베딩은 이미지를 숫자 배열로 바꾸는 과정이다.'],
+ [0,'파일 크기나 가로·세로 픽셀 수 같은 메타데이터는 이미지의 특징을 나타내는 속성이다.','메타데이터는 데이터에 대한 데이터일 뿐 이미지의 특징이 아니다.']]);
+
+/* 2-1-6 */
+K('216','216a','회귀와 분류','#regression','회귀: 맞히려는 값이 연속된 숫자(얼마나 빗나갔는지 잴 수 있다). 분류: 정해진 몇 갈래 가운데 하나(맞았는지 틀렸는지). 분류 결과는 학습한 레이블 안에서만 나온다.',[
+ [1,'회귀와 분류를 가르는 기준은 맞히려는 값이 연속된 숫자인지, 정해진 갈래 가운데 하나인지이다.'],
+ [1,'분류 모델의 결과는 학습 데이터에 있던 레이블 가운데 하나로 나온다.','','x1'],
+ [1,'단순 선형 회귀는 독립 변수가 하나일 때, 다중 선형 회귀는 둘 이상일 때 쓴다.'],
+ [0,'분류 모델은 학습 때 없던 새로운 레이블도 스스로 만들어 답으로 낼 수 있다.','분류 결과는 학습한 레이블 안에서만 나온다.','x1'],
+ [0,'사과의 무게를 예측하는 것은 분류이고, 사과의 등급을 맞히는 것은 회귀이다.','무게(연속된 숫자)는 회귀, 등급(정해진 갈래)은 분류이다.']]);
+K('216','216b','선형 회귀','#regression','선형 회귀: Y = wX + b(w는 기울기, b는 y절편). 전체 오차가 가장 작아지는 w와 b를 찾는 것이 학습이다. 예측값은 식에 X를 넣어 구하고, 오차는 실제값과 예측값의 차이이다. 기울기는 인과가 아니라 관찰된 평균적 차이로 읽는다.',[
+ [1,'선형 회귀는 전체 오차가 가장 작아지도록 기울기와 절편을 정한다.'],
+ [1,'선형 회귀의 직선은 모든 점을 지나지 않으며, 점과 직선의 차이가 오차이다.'],
+ [0,'선형 회귀 식 Y = wX + b에서 w는 y절편, b는 기울기이다.','w가 기울기, b가 y절편이다.'],
+ [0,'선형 회귀의 기울기는 독립 변수가 종속 변수의 원인이라는 것을 증명한다.','기울기는 인과가 아니라 관찰된 평균적 차이로 읽는다.']]);
+K('216','216c','분류 알고리즘','#classifiers','로지스틱 회귀: 0~1 사이의 확률을 내고 임곗값 0.5로 나눈다(이름과 달리 분류). k-NN: 가까운 k개 이웃의 다수결. SVM: 여유 폭(마진)이 가장 큰 경계를 고른다. 의사결정트리: 스무고개처럼 질문을 던지며, 설명하기 쉽지만 과적합 위험이 있다.',[
+ [1,'로지스틱 회귀는 계산값을 0과 1 사이의 확률로 바꾸고 임곗값을 기준으로 분류한다.'],
+ [1,'k-NN은 새 데이터와 가까운 k개 이웃의 레이블 가운데 다수인 것으로 분류한다.'],
+ [1,'SVM은 두 무리 사이의 여유 폭(마진)이 가장 큰 경계를 고른다.'],
+ [1,'의사결정트리는 결론에 이른 이유를 설명하기 쉽다는 장점이 있다.'],
+ [1,'의사결정트리는 가지를 너무 많이 만들면 훈련 데이터에만 맞는 과적합이 일어날 수 있다.','','x1'],
+ [0,'k-NN에서 k를 크게 할수록 정확도는 항상 높아진다.','k가 너무 크면 특징이 뭉개진다. 반대로 k가 작으면 잡음에 흔들린다.'],
+ [0,'의사결정트리는 가지를 많이 만들수록 새 데이터에 대한 성능이 좋아진다.','가지가 많으면 과적합된다. 가지치기나 깊이 제한으로 줄인다.','x1'],
+ [0,'SVM은 어떤 데이터에서나 가장 정확한 알고리즘이다.','「가장 좋은 알고리즘」은 없다. 조건을 비교해 고르고 이유를 말할 수 있어야 한다.'],
+ [0,'k-NN은 학습 단계에서 분류 규칙을 미리 만들어 둔다.','k-NN은 규칙을 미리 만들지 않고, 가지고 있는 데이터와 직접 비교한다.']]);
+K('216','216d','군집과 k-평균','#clustering','군집화 = 레이블 없는 데이터를 비슷한 것끼리 묶는 비지도학습. 분류는 칸이 미리 있고, 군집은 묶은 뒤에 칸이 생긴다. k-평균: k는 사람이 정하고, 초기 중심점이 무작위라 결과가 달라질 수 있어 여러 번 실행해 비교한다.',[
+ [1,'분류는 나눌 칸이 미리 정해져 있고, 군집은 묶은 뒤에 칸이 생긴다.'],
+ [1,'k-평균에서 덩어리의 수 k는 사람이 정한다.','','x1'],
+ [1,'k-평균은 초기 중심점의 위치에 따라 결과가 달라질 수 있다.'],
+ [0,'k-평균에서 덩어리의 수 k는 알고리즘이 데이터를 보고 스스로 정한다.','k는 사람이 정하는 값이다.','x1'],
+ [0,'군집화는 레이블이 붙은 데이터로 학습하는 지도학습이다.','군집화는 레이블 없는 데이터를 묶는 비지도학습이다.']]);
+K('216','216e','알고리즘 고르기','#choose','두 질문으로 좁힌다. ① 레이블이 있는가? 없으면 비지도학습(군집), 있으면 지도학습. ② 맞히려는 값이 숫자인가(회귀), 갈래인가(분류). 가장 좋은 알고리즘은 없으며 고른 이유를 말할 수 있어야 한다. 거리 기반 알고리즘(k-NN, SVM, k-평균)은 정규화가 필요하다.',[
+ [1,'알고리즘을 고를 때에는 먼저 레이블이 있는지, 그다음 맞히려는 값이 숫자인지 갈래인지를 묻는다.'],
+ [1,'k-NN과 SVM은 거리를 계산하므로 속성 값의 범위를 맞추어 주어야 한다.'],
+ [0,'레이블이 없는 데이터에는 분류 알고리즘을 쓰는 것이 알맞다.','레이블이 없으면 분류의 기준이 없으므로 비지도학습(군집)을 쓴다.'],
+ [0,'의사결정트리는 값의 범위에 민감하므로 반드시 정규화를 해야 한다.','트리는 「이 값보다 큰가」만 비교하므로 범위의 영향이 거의 없다.']]);
+K('216','216f','거리와 이웃의 다수결','#classifiers','k-NN은 두 점 사이의 거리 √((x₂−x₁)² + (y₂−y₁)²)를 구해 가까운 순서로 k개 이웃을 고르고, 그 가운데 다수인 레이블을 따른다.',[]);
+K('216','216g','확률과 임곗값','#classifiers','로지스틱 회귀는 확률이 임곗값 0.5보다 크면 양성 쪽으로 분류한다. 0.51과 0.99는 같은 쪽으로 분류되지만 확신의 정도가 다르다.',[]);
+K('216','216h','의사결정트리 따라가기','#classifiers2','의사결정트리는 맨 위 질문부터 답에 따라 가지를 따라 내려가 끝(잎)에 적힌 갈래로 분류한다.',[]);
+
+/* 2-1-7 */
+K('217','217a','여섯 단계와 과적합','#sec2','여섯 단계는 필요하면 이전 단계로 돌아갈 수 있다. 과대적합: 훈련 데이터에서만 잘하고 새 데이터에서 못한다. 과소적합: 훈련 데이터에서부터 못한다. 훈련 성적과 새 데이터 성적을 나란히 놓아야 구별된다. 훈련과 테스트는 보통 7:3 또는 8:2로 나눈다.',[
+ [1,'기계학습 문제 해결의 여섯 단계는 필요하면 이전 단계로 돌아가 고칠 수 있다.','','x1'],
+ [1,'과대적합은 훈련 데이터에만 맞춰져 새 데이터에서 성능이 떨어지는 상태이다.','','x2'],
+ [1,'과소적합은 모델이 너무 단순해 훈련 데이터에서도 성능이 낮은 상태이다.','','x2'],
+ [0,'과대적합은 훈련 데이터에서의 성적만 보아도 알아낼 수 있다.','훈련 성적만 보면 오히려 좋아 보인다. 새 데이터 성적과 나란히 놓아야 구별된다.'],
+ [0,'과소적합은 훈련 데이터에서는 성능이 높지만 새 데이터에서는 낮은 상태이다.','그것은 과대적합이다. 과소적합은 훈련 데이터에서부터 낮다.','x2'],
+ [0,'기계학습의 여섯 단계는 한 번 지나가면 앞 단계로 되돌아갈 수 없다.','필요하면 이전 단계로 돌아갈 수 있다.','x1']]);
+K('217','217b','데이터를 나누는 까닭','#validation','일반화 = 본 적 없는 데이터에서도 제 역할을 하는 성질. 훈련 데이터(학습), 검증 데이터(모델 고르기, 여러 번 사용), 테스트 데이터(마지막 채점, 한 번만). 홀드아웃: 한 번 나눈다(빠르지만 점수가 흔들린다). k-폴드: k번 반복해 평균을 낸다(안정적이지만 시간이 k배).',[
+ [1,'모델의 성능은 학습에 쓰지 않은 데이터로 측정해야 한다.'],
+ [1,'여러 모델 가운데 하나를 고를 때에는 검증 데이터를 쓰고, 테스트 데이터는 마지막 채점에 한 번만 쓴다.','','x1'],
+ [1,'k-폴드 교차 검증은 데이터를 k개 덩어리로 나누어 한 덩어리씩 검증에 쓰며 k번 반복한다.','','x2'],
+ [1,'홀드아웃 검증은 빠르지만 어디서 잘랐느냐에 따라 점수가 흔들릴 수 있다.'],
+ [0,'테스트 데이터는 여러 번 반복해서 점수를 내고 설정을 고치는 데 쓰는 데이터이다.','그 역할은 검증 데이터가 맡는다. 테스트 데이터는 마지막에 한 번만 쓴다.','x1'],
+ [0,'정규화에 쓸 최솟값과 최댓값은 테스트 데이터까지 합쳐서 정해야 한다.','학습 데이터에서만 정해야 한다. 테스트 데이터까지 합치면 채점이 후해진다.'],
+ [0,'k-폴드 교차 검증은 홀드아웃 검증보다 시간이 적게 든다.','k번 반복하므로 시간이 k배 든다.','x2']]);
+K('217','217c','혼동 행렬과 분류 지표','#sec4','정확도 = (TP + TN) ÷ 전체. 정밀도 = TP ÷ (TP + FP): 양성이라 판정한 것 중 실제 양성. 재현율 = TP ÷ (TP + FN): 실제 양성 중 찾아낸 것. 특이도 = TN ÷ (TN + FP). F1-점수 = 정밀도와 재현율의 조화 평균. 양성은 찾으려는 쪽을 가리킬 뿐 좋다는 뜻이 아니다.',[
+ [1,'정밀도는 모델이 양성으로 판정한 것 가운데 실제 양성인 비율이다.','','x1'],
+ [1,'재현율은 실제 양성 가운데 모델이 찾아낸 비율이다.','','x1'],
+ [1,'혼동 행렬에서 FN은 실제로는 양성인데 음성으로 판정한 경우이다.','','x2'],
+ [1,'F1-점수는 정밀도와 재현율의 조화 평균이다.'],
+ [0,'재현율은 모델이 양성으로 판정한 것 가운데 실제 양성인 비율이다.','그것은 정밀도이다. 재현율은 실제 양성 가운데 찾아낸 비율이다.','x1'],
+ [0,'혼동 행렬에서 FP는 실제로는 양성인데 음성으로 잘못 판정한 경우이다.','그것은 FN이다. FP는 실제 음성을 양성으로 판정한 경우이다.','x2'],
+ [0,'혼동 행렬에서 양성(P)은 바람직한 결과를 뜻한다.','양성은 찾아내려는 쪽을 가리키는 이름일 뿐 좋다는 뜻이 아니다.']]);
+K('217','217d','정확도의 함정','#sec4b','불균형 데이터에서는 많은 쪽으로만 답해도 정확도가 높다. 정밀도는 FP를, 재현율은 FN을 줄이는 쪽이다. 스팸 분류는 정밀도(정상 메일을 스팸으로 보내는 실수가 아프다), 산불 감지는 재현율(놓치는 실수가 아프다)을 먼저 본다.',[
+ [1,'한쪽 갈래가 훨씬 많은 불균형 데이터에서는 정확도만으로 성능을 판단하기 어렵다.'],
+ [1,'스팸 분류에서는 정상 메일을 스팸으로 잘못 보내는 실수가 더 아프므로 정밀도를 먼저 본다.'],
+ [1,'임곗값을 낮추면 재현율은 오르고 정밀도는 떨어진다.','','x1'],
+ [1,'두 갈래의 수가 비슷한 데이터라면 정확도는 여전히 쓸모 있는 지표이다.'],
+ [0,'실제 산불을 놓치면 안 되는 산불 감지에서는 재현율보다 정밀도를 먼저 본다.','놓치는 실수(FN)가 더 아프므로 재현율을 먼저 본다.'],
+ [0,'정확도가 높은 모델은 재현율도 항상 높다.','불균형 데이터에서는 정확도가 높아도 재현율이 0일 수 있다.'],
+ [0,'F1-점수는 정밀도와 재현율 가운데 어느 실수가 더 아픈지를 판단해 준다.','F1은 두 지표를 한 숫자로 묶을 뿐이다. 어느 실수가 더 아픈지는 판단해 주지 않는다.'],
+ [0,'정밀도와 재현율은 언제나 함께 오르고 함께 내린다.','임곗값을 바꾸면 한쪽이 오를 때 다른 쪽이 떨어진다.','x1']]);
+K('217','217e','회귀와 군집의 평가','#sec5','회귀는 오차를 잰다. MSE(제곱의 평균), RMSE(MSE의 제곱근, 원래 단위), MAE(절댓값의 평균)는 작을수록 좋고, R²는 1에 가까울수록 좋다(새 데이터에서는 음수도 나올 수 있다). 군집은 실루엣 계수(−1~1, 1에 가까울수록 제자리에 잘 묶인 것)로 본다.',[
+ [1,'MSE, RMSE, MAE는 값이 작을수록 좋고, R²는 1에 가까울수록 좋다.'],
+ [1,'RMSE는 MSE의 제곱근이어서 원래 데이터의 단위로 읽을 수 있다.'],
+ [1,'실루엣 계수는 −1에서 1 사이의 값이며 1에 가까울수록 제자리에 잘 묶인 것이다.'],
+ [1,'결정 계수 R²는 본 적 없는 데이터로 채점하면 음수가 나올 수도 있다.'],
+ [0,'정밀도는 강수량처럼 연속된 값을 예측하는 회귀 모델을 평가하는 지표이다.','정밀도는 분류 지표이다. 회귀는 MSE, RMSE, MAE, R²로 평가한다.'],
+ [0,'R²가 1에 가까우면 관측하지 않은 먼 미래의 값도 잘 맞힌다고 볼 수 있다.','높은 R²는 관측한 구간 안에서 잘 맞는다는 뜻일 뿐이다.'],
+ [0,'군집 모델은 정답 레이블과 비교해 맞힌 비율로 평가한다.','군집은 정답 레이블이 없으므로 묶인 모양(실루엣 계수)을 본다.']]);
+K('217','217f','기계학습이 필요한 문제','#sec1','수식, 규칙, 탐색으로 풀리거나 무작위 수가 필요한 문제에는 학습 모델이 필요 없다. 사람이 규칙으로 쓰기 어려운 인식 문제(손글씨, 음성, 스팸)에 기계학습이 알맞다.',[
+ [1,'틱택토는 규칙과 탐색으로 풀리므로 학습 모델이 필요하지 않다.'],
+ [0,'손글씨 인식은 필체가 일정하므로 사람이 적은 규칙만으로 쉽게 풀 수 있다.','사람마다 필체가 달라 규칙으로 쓰기 어려우므로 학습 모델이 알맞다.']]);
+K('217','217g','훈련·테스트 데이터 나누기','#sec2','데이터는 보통 훈련 7 : 테스트 3 또는 8 : 2로 나눈다. 훈련 데이터로만 학습시키고, 테스트 데이터는 평가에 쓴다.',[]);
+
+/* 2-2-2 */
+K('222','222a','컴퓨터 비전과 이미지 인식','#concept','컴퓨터 비전 = 사진이나 영상에서 의미 있는 정보를 추출하고 인식하는 기술 분야. 컴퓨터는 장면을 보는 것이 아니라 숫자 배열에서 패턴을 계산한다. 「알아본다」는 가장 그럴듯한 이름표를 붙이는 것이지 뜻을 이해하는 것이 아니다.',[
+ [1,'컴퓨터 비전은 사진이나 영상에서 의미 있는 정보를 추출하고 인식하는 기술을 연구하는 분야이다.'],
+ [1,'컴퓨터가 사진 속 물체를 「알아본다」는 것은 가장 그럴듯한 이름표를 붙인다는 뜻이다.','','x1'],
+ [0,'컴퓨터는 사람처럼 장면 전체를 보고 그 뜻을 이해한 뒤 물체의 이름을 붙인다.','밝기 숫자의 배열에서 반복되는 패턴을 계산으로 찾을 뿐이다.','x1']]);
+K('222','222b','이미지를 숫자로','#how','사진은 픽셀이 바둑판처럼 늘어선 것이다. 흑백 사진은 픽셀마다 밝기 숫자 하나(0은 어둡고 255는 밝다), 컬러 사진은 R, G, B 세 숫자를 가진다. 숫자의 개수 = 가로 × 세로 × (흑백 1, 컬러 3).',[
+ [1,'흑백 사진의 픽셀 값은 0에 가까울수록 어둡고 255에 가까울수록 밝다.','','x1'],
+ [1,'컬러 사진은 픽셀마다 R, G, B 세 개의 숫자를 가진다.','','x2'],
+ [0,'흑백 사진의 픽셀 값은 0에 가까울수록 밝다.','0에 가까울수록 어둡고 255에 가까울수록 밝다.','x1'],
+ [0,'컬러 사진의 각 픽셀은 색을 나타내는 숫자 하나로 표현된다.','R, G, B 세 숫자로 표현된다.','x2']]);
+K('222','222c','딥러닝과 이미지 학습','#deeplearning','전통 방식: 사람이 특징을 추출하는 규칙을 정한다. 딥러닝: 신경망이 무엇을 볼지 스스로 찾는다. 다만 정답표(레이블)는 사람이 단다. 합성곱 신경망(CNN)은 가까운 점끼리 묶어 보도록 구조를 바꾼 신경망이다.',[
+ [1,'전통적인 방식에서는 사람이 모서리나 색상 같은 특징을 추출하는 규칙을 정한다.'],
+ [1,'딥러닝은 특징은 스스로 찾지만, 학습에 쓰는 정답표는 사람이 미리 달아 둔 것이다.','','x1'],
+ [0,'딥러닝은 이미지의 특징뿐 아니라 정답표도 스스로 만들어 학습한다.','정답표는 사람이 미리 달아 둔다.','x1'],
+ [0,'딥러닝은 학습해 보지 않은 장면에서도 항상 올바른 이름표를 붙인다.','학습하지 않은 장면에서는 엉뚱한 이름표를 달 수 있다.']]);
+K('222','222d','합성곱과 풀링','#cnn','합성곱: 커널(작은 숫자판)을 한 칸씩 옮기며 겹친 칸끼리 곱해 더해 특징 지도를 만든다(무늬 찾기). 커널의 숫자는 학습으로 정해진다(= 가중치). 풀링: 구역마다 대표값(주로 최댓값)만 남겨 크기를 줄인다. 계산량이 줄지만 버려지는 정보가 생긴다.',[
+ [1,'합성곱은 커널을 사진 위에서 한 칸씩 옮기며 겹친 칸끼리 곱해 모두 더하는 계산이다.'],
+ [1,'풀링은 특징 지도를 구역으로 나누어 구역마다 대표값만 남기는 손질이다.'],
+ [1,'풀링을 하면 계산량이 줄고 위치가 조금 어긋나도 버티는 성질이 생긴다.'],
+ [1,'커널에 들어가는 숫자는 사람이 정하지 않고 학습으로 정해진다.','','x1'],
+ [0,'무늬를 찾을 커널의 숫자는 사람이 직접 적어 준다.','커널의 숫자는 학습으로 정해지며 이 숫자가 곧 가중치이다.','x1'],
+ [0,'풀링은 무늬를 찾고, 합성곱은 크기를 줄이는 역할을 한다.','반대이다. 합성곱이 무늬를 찾고 풀링이 크기를 줄인다.'],
+ [0,'합성곱 신경망은 층을 많이 쌓을수록 성능이 계속 좋아진다.','층을 무작정 늘리면 과적합에 빠지기 쉽다.'],
+ [0,'풀링은 정보를 버리지 않으므로 정확한 경계가 중요한 이미지 분할에서도 많이 쓸수록 좋다.','풀링은 버려지는 정보가 생겨, 이미지 분할에서는 적게 쓰거나 다른 방법을 쓴다.']]);
+K('222','222e','컴퓨터 비전의 한계','#limit','한계: 카메라 한 대의 2차원 사진으로는 거리와 원근을 가늠하기 어렵다, 비슷한 물체를 구분하기 어렵다, 학습하지 않은 장면에서 틀린 답을 자신 있게 낸다, 적대적 공격에 취약하다. 인공지능은 사람과 다른 곳에서 실수한다.',[
+ [1,'카메라 한 대로 찍은 2차원 사진만으로는 거리와 원근을 가늠하기 어렵다.','','x1'],
+ [1,'인공지능은 학습하지 않은 장면에서 틀린 답을 자신 있게 내놓을 수 있다.'],
+ [0,'인공지능 카메라는 카메라만으로 사람보다 원근감을 훨씬 정확하게 잰다.','2차원 사진으로는 거리와 원근을 가늠하기 어렵다.','x1'],
+ [0,'인공지능의 시각 인식은 사람보다 모든 면에서 완벽하다.','인공지능은 사람과 다른 곳에서 실수한다.']]);
+K('222','222f','적대적 공격','#attack','적대적 공격 = 이미지에 노이즈나 작은 스티커 같은 조작을 더해 인공지능이 엉뚱하게 인식하게 만드는 방법. 사람 눈에는 같아 보여도 픽셀 숫자를 읽는 인공지능은 속을 수 있다.',[
+ [1,'적대적 공격은 사람 눈에는 대수롭지 않은 조작으로 인공지능이 엉뚱하게 인식하도록 만드는 방법이다.','','x1'],
+ [0,'적대적 공격은 사람의 눈에도 뚜렷하게 달라 보이는 조작을 가할 때에만 성공한다.','사람 눈에는 같아 보이는 작은 조작으로도 인공지능은 속을 수 있다.','x1']],true);
+
+/* 2-2-3 */
+K('223','223a','음성 인식','#speech','음성 인식 = 목소리(아날로그 신호)를 글자로 바꾸는 기술(받아쓰기). 마이크 → A/D 변환 → 시간 순서로 늘어선 숫자. 소리를 글자로 옮길 뿐, 뜻을 아는 단계는 아니다. 표기와 발음은 다를 수 있다.',[
+ [1,'음성 인식은 사람의 목소리를 컴퓨터가 읽을 수 있는 글자로 바꾸는 기술이다.'],
+ [1,'목소리는 A/D 변환을 거치면 시간 순서대로 늘어선 숫자가 된다.'],
+ [0,'음성 인식은 소리를 글자로 옮기면서 그 글의 뜻까지 파악하는 단계이다.','음성 인식은 받아쓰기 단계이다. 뜻을 다루는 것은 언어 이해이다.'],
+ [0,'표기와 발음은 항상 같으므로 인공지능은 들리는 소리를 그대로 적으면 된다.','「비빔밥」이 [비빔빱]으로 소리 나듯 표기와 발음이 다른 경우가 많아, 소리를 올바른 표기로 잇는 법을 학습해야 한다.']]);
+K('223','223b','순환 신경망','#rnn','순차 데이터 = 순서가 바뀌면 뜻이 달라지는 데이터(소리, 글). 순환 신경망(RNN)은 데이터를 한 조각씩 받으며, 지금까지 읽은 내용의 요약값을 다음 조각을 처리할 때 함께 넣는다. 문장이 길어지면 앞 내용이 흐려진다. 순서를 다루는 방법이 RNN뿐인 것은 아니다.',[
+ [1,'순차 데이터는 순서가 바뀌면 뜻이 달라지는 데이터로, 소리와 글이 여기에 속한다.'],
+ [1,'순환 신경망은 지금까지 읽은 내용을 요약한 값을 다음 조각을 처리할 때 함께 넣는다.'],
+ [1,'순환 신경망은 문장이 길어지면 맨 앞의 내용이 흐려지는 문제가 있다.'],
+ [0,'순환 신경망은 입력 전체를 한꺼번에 받아 한 번에 답을 낸다.','한 조각씩 앞에서부터 받는다. 한꺼번에 받는 것은 기본 인공신경망이다.'],
+ [0,'순환 신경망은 조각을 처리할 때마다 서로 다른 새 가중치를 사용한다.','같은 상자를 시간 순서로 이은 것이어서 가중치가 모두 같다.'],
+ [0,'순서가 있는 데이터를 다루는 방법은 순환 신경망 하나뿐이다.','번역기나 대화형 인공지능은 문장 전체에서 낱말 사이의 관계를 계산하는 방식을 주로 쓴다.']]);
+K('223','223c','언어 이해와 자연어 처리','#language','언어 이해 = 문장의 단어 관계와 의도를 파악하는 과정으로, 자연어 처리(NLP)의 한 갈래이다. 여기서 「이해」는 가장 그럴듯한 해석을 고르는 계산이다. 같은 문장도 문맥에 따라 뜻이 달라진다.',[
+ [1,'자연어 처리는 사람의 말과 글을 계산으로 다루는 기술 분야 전체를 가리키며, 언어 이해는 그 안의 한 갈래이다.'],
+ [1,'인공지능의 언어 「이해」는 낱말이 함께 쓰인 관계를 계산해 가장 그럴듯한 해석을 고르는 일이다.'],
+ [1,'같은 문장이라도 문맥에 따라 뜻이 달라질 수 있어 문맥 파악은 인공지능에게 어려운 과제이다.','','x1'],
+ [0,'인공지능은 문법만 완벽하게 분석하면 문장의 뜻을 완전히 알 수 있다.','「배가 아프다」처럼 문맥에 따라 뜻이 달라지므로 문법만으로는 부족하다.','x1']]);
+K('223','223d','대규모 언어 모델과 환각','#llm','대규모 언어 모델(LLM)의 기본 작업 = 앞 글 다음에 올 낱말의 확률 매기기. 기준은 참인지가 아니라 그럴듯한지이다. 환각 = 없는 사실을 매끄럽게 만들어 내는 현상. 말투의 확신은 근거가 되지 못하므로 숫자, 날짜, 이름, 출처는 원자료에서 확인한다.',[
+ [1,'대규모 언어 모델은 앞 글 다음에 올 낱말의 확률을 매기는 것을 바탕으로 답을 만든다.'],
+ [1,'환각은 있지도 않은 책 제목이나 실제와 다른 연도를 매끄럽게 만들어 내는 현상이다.'],
+ [1,'언어 모델이 낱말을 고르는 기준은 참인지가 아니라 그럴듯한지이다.','','x1'],
+ [0,'대규모 언어 모델은 사실로 확인된 내용만 골라서 답한다.','기준은 사실 여부가 아니라 다음 낱말의 그럴듯함이다.','x1'],
+ [0,'언어 모델의 답변이 매끄럽고 확신에 차 있으면 내용이 맞다고 볼 수 있다.','틀린 답도 같은 매끄러움으로 나오므로 말투의 확신은 근거가 되지 못한다.']]);
+
+/* Ⅱ단원 사례·짝짓기·순서 */
+G({id:'c211a',note:'211',cid:'211c',kind:'A',mode:'pick',
+ pstem:x=>x==='필요'?'기계학습(학습 모델)을 쓰는 것이 알맞은 문제만을 〈보기〉에서 있는 대로 고른 것은?':'기계학습 없이 규칙이나 계산으로 풀 수 있는 문제만을 〈보기〉에서 있는 대로 고른 것은?',
+ names:{'필요':'기계학습이 알맞은 문제','불필요':'규칙이나 계산으로 풀리는 문제'},
+ cats:{'불필요':['도서 연체료 계산하기','과목 점수의 평균 구하기','놀이공원 입장료 계산하기','발표 순서를 무작위로 뽑기','급식비 총액 계산하기'],
+  '필요':['손으로 쓴 우편번호 알아보기','스팸 메일 가려내기','사람의 말을 알아듣는 음성 인식','급식판 사진으로 음식의 양 가늠하기','그림에 어울리는 제목 붙이기']}});
+G({id:'c211b',note:'211',cid:'211e',kind:'A',mode:'match',mstem:'(가)~(다)에 해당하는 기계학습의 학습 방법을 옳게 짝지은 것은?',
+ cats:{'지도학습':['스팸 여부가 표시된 메일로 학습해 새 메일을 가려낸다.','면적과 실제 거래 가격의 기록으로 학습해 집값을 예측한다.','진단 결과가 붙은 검사 기록으로 학습해 질병 여부를 가린다.'],
+  '비지도학습':['정답 없이 구매 기록만으로 성향이 비슷한 고객끼리 묶는다.','성향이 적혀 있지 않은 시청 기록만으로 비슷한 시청자끼리 묶는다.'],
+  '강화학습':['격자 지도에서 보상과 벌점을 받으며 목적지까지 가는 길을 익힌다.','여러 슬롯머신을 당겨 보며 보상이 큰 쪽을 찾아간다.']}});
+O({id:'o211',note:'211',cid:'211d',take:4,stem:'다음은 기계학습으로 문제를 해결하는 과정의 일부이다. 먼저 하는 것부터 순서대로 옳게 나열한 것은?',
+ steps:['문제 정의','데이터 수집','데이터 전처리','유형·알고리즘 선정','모델 생성','성능 평가']});
+G({id:'c212',note:'212',cid:'212a',kind:'A',mode:'pick',pstem:x=>x+'에 해당하는 것만을 〈보기〉에서 있는 대로 고른 것은?',
+ cats:{'정형 데이터':['학번·이름·성별·생년월일을 적은 학생 명부 표','날짜·품목·금액을 적은 가계부','CSV 파일로 저장한 날짜별 기온 표','환자 ID·진료 날짜·검사 수치를 적은 진료 기록 표','스프레드시트로 정리한 반별 성적표'],
+  '비정형 데이터':['휴대 전화로 찍은 사진','수업을 녹음한 음성 파일','친구에게 쓴 편지글','소셜 미디어에 올린 글','병원에서 찍은 X-ray 영상','택배 송장을 찍은 사진']}});
+G({id:'c213a',note:'213',cid:'213b',kind:'A',mode:'match',mstem:'(가)~(다) 속성의 유형을 옳게 짝지은 것은?',
+ cats:{'연속형':['키','몸무게','온도','꽃잎 길이'],'이산형':['도서관 이용 횟수','대출한 책의 권 수','가족 수'],
+  '순위형':['성적 등급(A, B, C)','만족도(매우 나쁨 ~ 매우 좋음)'],'명목형':['혈액형','성별','붓꽃 품종']}});
+G({id:'c213b',note:'213',cid:'213b',kind:'A',mode:'pick',pstem:x=>x+' 속성만을 〈보기〉에서 있는 대로 고른 것은?',
+ cats:{'수치형':['키','몸무게','하루 걸음 수','도서관 이용 횟수','온도'],'범주형':['학번','우편번호','혈액형','성별','성적 등급']}});
+G({id:'c214',note:'214',cid:'214a',kind:'A',mode:'match',mstem:'(가)~(다)의 목적에 가장 알맞은 그래프를 옳게 짝지은 것은?',
+ cats:{'막대그래프':['지역별 연 강수량의 크기를 비교한다.','반별 평균 달리기 기록을 비교한다.'],'선그래프':['월별 기온의 변화를 살핀다.','날짜별 누리집 방문자 수의 추이를 살핀다.'],
+  '산점도':['키와 몸무게의 관계를 살핀다.','독서 시간과 국어 성적의 관계를 살핀다.'],'히스토그램':['우리 반 학생들의 키가 어느 구간에 몰려 있는지 살핀다.','1000 m 달리기 기록의 분포를 살핀다.'],
+  '워드 클라우드':['설문의 서술형 답변에 자주 나온 낱말을 살핀다.']}});
+G({id:'c215a',note:'215',cid:'215e',kind:'A',mode:'pick',pstem:x=>x+'을 쓰는 것이 알맞은 속성만을 〈보기〉에서 있는 대로 고른 것은?',
+ names:{'순서 인코딩':'순서가 있어 순서 인코딩이 알맞은 속성','더미 인코딩':'순서가 없어 더미 인코딩이 알맞은 속성'},
+ cats:{'순서 인코딩':['옷 사이즈(S, M, L)','성적 등급(A, B, C)','만족도(매우 나쁨 ~ 매우 좋음)'],'더미 인코딩':['통학 수단(도보, 버스, 자전거)','혈액형(A, B, O, AB)','좋아하는 과목(국어, 수학, 체육)']}});
+G({id:'c215b',note:'215',cid:'215d',kind:'A',mode:'pick',targets:['거리 기반'],pstem:()=>'거리를 계산하기 때문에 속성 값의 범위를 맞추는 일(정규화·표준화)이 특히 필요한 방법만을 〈보기〉에서 있는 대로 고른 것은?',
+ names:{'거리 기반':'거리를 계산하는 방법','덜 민감':'값의 범위에 덜 민감한 방법'},
+ cats:{'거리 기반':['k-최근접 이웃(k-NN)','k-평균 군집','서포트 벡터 머신(SVM)'],'덜 민감':['선형 회귀','의사결정트리']}});
+G({id:'c216a',note:'216',cid:'216a',kind:'A',mode:'match',mstem:'(가)~(다)에 알맞은 기계학습의 유형을 옳게 짝지은 것은?',
+ cats:{'회귀':['내일의 최고 기온을 예측한다.','다음 주 자전거 대여 건수를 예측한다.','사과의 무게를 예측한다.','딸기 수확량을 예측한다.'],
+  '분류':['메일이 스팸인지 정상인지 가려낸다.','사과의 등급(특, 상, 보통)을 맞힌다.','X-ray와 종양 크기로 악성인지 양성인지 가려낸다.'],
+  '군집':['고객 유형이 적혀 있지 않은 구매 기록을 비슷한 것끼리 묶는다.','레이블이 없는 도서관 대출 기록에서 비슷한 이용자 무리를 찾는다.']}});
+G({id:'c216b',note:'216',cid:'216c',kind:'C',mode:'match',mstem:'(가)~(다)에 해당하는 알고리즘을 옳게 짝지은 것은?',
+ cats:{'선형 회귀':['관계를 직선 Y = wX + b로 보고 숫자를 예측한다.'],'로지스틱 회귀':['0과 1 사이의 확률을 내고 임곗값 0.5를 기준으로 나눈다.'],
+  'k-NN':['가까운 k개 이웃의 레이블 가운데 다수인 것을 따른다.'],'SVM':['두 무리 사이의 여유 폭(마진)이 가장 큰 경계를 고른다.'],
+  '의사결정트리':['스무고개처럼 질문을 하나씩 던져 가지를 나눈다.'],'k-평균':['가까운 중심점에 점을 넣고 평균으로 중심점을 옮기기를 되풀이한다.']}});
+G({id:'c216c',note:'216',cid:'216e',kind:'A',mode:'match',mstem:'(가)~(다)의 문제에 가장 알맞은 알고리즘을 옳게 짝지은 것은?',
+ cats:{'선형 회귀':['기온과 일조 시간으로 딸기 수확량(kg)을 예측한다.'],'의사결정트리':['고기의 등급을 맞히되 판정한 이유를 설명할 수 있어야 한다.'],
+  'k-평균':['레이블이 없는 대출 기록에서 비슷한 이용자 무리를 찾는다.'],'로지스틱 회귀':['합격과 불합격 두 갈래를 확률과 함께 알려 준다.']}});
+O({id:'o216',note:'216',cid:'216d',stem:'(가)~(라)는 k-평균 군집화의 과정이다. 순서대로 옳게 나열한 것은?',
+ steps:['덩어리의 수 k를 정한다.','중심점을 무작위로 놓는다.','각 점을 가장 가까운 중심점의 덩어리에 넣는다.','덩어리에 든 점들의 평균으로 중심점을 옮긴다.']});
+G({id:'c217a',note:'217',cid:'217e',kind:'C',mode:'pick',pstem:x=>x+'의 평가 지표만을 〈보기〉에서 있는 대로 고른 것은?',
+ names:{'분류 모델':'분류 모델의 지표','회귀 모델':'회귀 모델의 지표','군집 모델':'군집 모델의 지표'},targets:['분류 모델','회귀 모델'],
+ cats:{'분류 모델':['정확도','정밀도','재현율','특이도','F1-점수'],'회귀 모델':['MSE','RMSE','MAE','결정 계수(R²)'],'군집 모델':['실루엣 계수']}});
+G({id:'c217b',note:'217',cid:'217b',kind:'C',mode:'match',distinct:true,mstem:'(가)~(다)에 해당하는 데이터를 옳게 짝지은 것은?',
+ cats:{'훈련 데이터':['모델을 학습시키는 데 쓴다.'],'검증 데이터':['여러 모델이나 설정을 비교해 고르는 데 쓴다.'],'테스트 데이터':['마지막 채점에 한 번만 쓴다.']}});
+G({id:'c223',note:'223',cid:'223a',kind:'A',mode:'pick',pstem:x=>x+'에 해당하는 것만을 〈보기〉에서 있는 대로 고른 것은?',
+ cats:{'음성 인식':['회의에서 들리는 말을 받아 적어 글자로 바꾼다.','「불 꺼 줘」라는 목소리를 글자로 옮긴다.','전화 상담 내용을 듣고 글자로 기록한다.'],
+  '언어 이해':['「방이 너무 덥네」라는 문장에서 에어컨을 켜 달라는 의도를 파악한다.','「배가 아프다」가 문맥상 어떤 뜻인지 가려낸다.','문장에서 낱말 사이의 관계를 따져 뜻을 해석한다.']}});
+
+/* ---------- Ⅲ단원: 인공지능의 사회적 영향 ---------- */
+N('311','g31','인공지능의 발전과 사회 변화','3-1-1.인공지능의-발전과-사회-변화.html');
+N('312','g31','사회적 문제 해결','3-1-2.사회적-문제-해결.html','인공지능과 사회 문제 해결');
+N('313','g31','인공지능과 진로','3-1-3.인공지능과-진로.html');
+N('321','g32','인공지능과 인간의 공존','3-2-1.인공지능과-인간의-공존.html');
+N('322','g32','데이터 편향성','3-2-2.데이터-편향성.html');
+N('323','g32','윤리적 딜레마','3-2-3.윤리적-딜레마.html','인공지능의 윤리적 딜레마');
+N('324','g32','사회적 책임과 공정성','3-2-4.사회적-책임과-공정성.html','인공지능의 사회적 책임과 공정성');
+
+/* 3-1-1 */
+K('311','311a','인공지능의 발전 과정','#history','1950 튜링 테스트 제안 → 1956 「인공지능」 용어 등장 → 1980년대 전문가 시스템 → 1997 체스 챔피언에게 승리 → 2016 바둑 프로 기사에게 승리 → 2020년대 대규모 언어 모델. 2000년대 이후 도약의 세 조건: 계산 속도 향상, 데이터 축적, 깊은 신경망 학습법.',[
+ [1,'인공지능 연구는 기대와 침체가 반복되다가 새로운 방법이 나올 때마다 다시 활발해졌다.'],
+ [1,'2000년대 이후 인공지능의 흐름이 바뀐 것은 계산 속도 향상, 데이터 축적, 깊은 신경망 학습법이 함께 갖추어졌기 때문이다.','','x1'],
+ [1,'전문가 시스템이 활발히 쓰인 것은 1980년대이다.'],
+ [0,'컴퓨터가 체스 챔피언을 이긴 것은 바둑 프로 기사를 이긴 것보다 나중의 일이다.','체스는 1997년, 바둑은 2016년이다.'],
+ [0,'2000년대 이후의 도약은 계산 속도가 빨라진 것 하나만으로 이루어졌다.','계산 속도, 데이터 축적, 깊은 신경망 학습법의 세 가지가 겹쳤기 때문이다.','x1']]);
+K('311','311b','자동화와 지능화','#history','자동화 = 사람이 정한 절차를 그대로 반복(세탁기, 조립 기계). 지능화 = 상황을 파악해 스스로 행동을 고름(자율주행차, 추천 시스템). 지능화 단계가 되어도 자동화는 사라지지 않는다.',[
+ [1,'자동화는 사람이 정한 절차를 그대로 반복하는 것이고, 지능화는 상황을 파악해 스스로 행동을 고르는 것이다.'],
+ [1,'대부분의 기계는 자동화 위에 판단이 필요한 부분만 인공지능을 더한다.','','x1'],
+ [0,'지능화 단계가 되면서 자동화 기술은 더 이상 쓰이지 않게 되었다.','자동화가 사라진 것이 아니라 그 위에 판단이 필요한 부분만 인공지능을 더한다.','x1'],
+ [0,'사람 없이 작동하는 기계는 모두 인공지능이라고 할 수 있다.','상황 변화에 따라 스스로 행동을 고르는지를 보아야 한다.']]);
+K('311','311c','인공지능의 지능 수준','#levels','약인공지능: 정해진 범위의 일에 특화(현재의 인공지능). 강인공지능: 여러 분야의 문제를 이해하고 처음 보는 작업도 해결(아직 없음). 초인공지능: 거의 모든 분야에서 인간을 앞서는 가상의 개념. 기준은 성능이 아니라 할 수 있는 일의 범위이다.',[
+ [1,'사람을 이긴 바둑 프로그램도 바둑 외의 일은 할 수 없으므로 약인공지능이다.'],
+ [1,'강인공지능이 언제 나올지에 대한 「○년 안에」라는 말은 사실이 아니라 누군가의 예측이다.'],
+ [0,'초인공지능은 일부 분야에서 이미 구현되어 쓰이고 있다.','초인공지능은 가상의 개념이며 구현 방법이 알려져 있지 않다.']]);
+K('311','311d','산업 현장과 사람의 판단','#society-change','인공지능은 가능성(예: 0과 1 사이의 수)을 출력하고, 기준선 설정과 최종 판단은 사람이 한다. 기준선을 낮추면 놓치는 환자는 줄지만 재검사가 늘고, 높이면 반대가 된다.',[
+ [1,'의료 영상 분석에서 인공지능은 질병 가능성을 출력하고, 최종 판단은 사람이 한다.'],
+ [1,'질병 가능성의 기준선을 낮추면 놓치는 환자는 줄지만 재검사는 늘어난다.'],
+ [0,'의료 영상 분석에서 의사의 확인을 요청하는 기준선은 인공지능이 스스로 정한다.','기준선은 사람이 정한 값이다.']]);
+K('311','311e','변화의 네 갈래','#impact','① 전문 지식의 활용 범위 확대(유의: 오류가 났을 때 책임 소재가 불분명) ② 생산성 향상(유의: 그 업무를 맡던 사람의 업무 변화) ③ 비용 감소(유의: 기술을 가진 소수에게 이익 집중) ④ 개인별 맞춤 서비스(유의: 기록 수집, 정보 범위 축소).',[
+ [1,'개인별 맞춤 서비스가 늘면 사용자의 기록이 수집되고 접하는 정보의 범위가 좁아질 수 있다.'],
+ [1,'협동 로봇은 사람과 같은 공간에서 무거운 물건이나 위험한 작업을 맡도록 설계된 로봇이다.'],
+ [0,'인공지능으로 비용이 줄어드는 변화에는 유의할 점이 없다.','기술을 가진 소수에게 이익이 집중될 수 있다.']]);
+K('311','311f','직업의 미래와 함께 일하기','#job-change','인공지능은 직업 전체가 아니라 직업 안의 일부 업무를 맡는다. 기준은 직업 이름이 아니라 업무의 성격이다. 인공지능을 잘 활용한다는 것은 받은 답을 내가 검증할 수 있다는 뜻이다.',[
+ [1,'인공지능은 보통 직업 전체가 아니라 직업 안의 일부 업무를 맡는다.'],
+ [1,'인공지능을 잘 활용한다는 것은 받은 답을 스스로 검증할 수 있다는 뜻에 가깝다.','','x1'],
+ [1,'무엇을 왜 만들지 정하고 그 결과를 책임지는 일은 사람이 맡는다.'],
+ [0,'인공지능 때문에 사라질 직업과 안전한 직업은 직업 이름만으로 정확히 나눌 수 있다.','직업 이름이 아니라 업무의 성격으로 보아야 한다.'],
+ [0,'인공지능과 함께 일할 때 가장 중요한 것은 답을 얼마나 빨리 얻느냐이다.','중요한 것은 그 답을 확인할 수 있느냐이다.','x1']]);
+
+/* 3-1-2 */
+K('312','312a','인공지능의 순기능','#positive','사회적 문제 = 여러 사람이 함께 겪어 개인의 노력만으로 풀기 어려운 문제. 인공지능은 사람이 살피기 어려운 데이터에서 규칙을 찾아 인식하고 예측하며, 그 결과로 무엇을 할지는 사람이 정한다.',[
+ [1,'인공지능은 사회 문제를 대신 해결하기보다 판단에 필요한 정보를 주거나 업무의 일부를 맡는 방식으로 쓰인다.'],
+ [1,'이상 상황을 알려 주는 인공지능의 알림은 사람이 확인할 단서일 뿐이다.'],
+ [1,'인력이 부족해서 기계를 들이는 것과 기계로 인력을 줄이는 것의 차이는 기술이 아니라 활용하는 사람과 사회가 정한다.'],
+ [0,'인공지능이 예측 결과를 내면 그 결과로 무엇을 할지도 인공지능이 정한다.','결과로 무엇을 할지는 사람이 정한다.'],
+ [0,'자율주행 기술은 이미 모든 도로와 날씨에서 사람의 개입이 필요 없는 수준에 이르렀다.','아직 그 수준에 이르지 않았다.']]);
+K('312','312b','인공지능으로 풀리지 않는 문제','#limits','네 가지 한계: ① 데이터 부재 ② 데이터 편향 ③ 정답이 하나가 아닌 문제 ④ 기술로 해결할 문제가 아닌 경우. 데이터를 늘리면 ①과 ②는 나아지지만 ③과 ④는 데이터 양과 무관하다. 무엇이 옳은지는 사람들의 합의로 정한다.',[
+ [1,'데이터를 더 모으면 데이터 부재와 데이터 편향 문제는 나아질 수 있다.'],
+ [1,'한정된 예산을 어디에 먼저 쓸지처럼 의견이 나뉘는 문제는 계산으로 정해지지 않는다.','','x1'],
+ [1,'문제의 원인이 제도나 관계에 있으면 예측을 정확히 해도 문제는 남는다.'],
+ [0,'데이터를 충분히 많이 모으면 인공지능으로 풀리지 않는 문제는 없다.','정답이 하나가 아닌 문제와 기술로 해결할 문제가 아닌 경우는 데이터 양과 무관하다.'],
+ [0,'예산을 어디에 먼저 쓸지 같은 가치 판단도 데이터가 충분하면 인공지능이 정해 줄 수 있다.','무엇이 옳은지는 사람들의 합의로 정해진다.','x1']]);
+K('312','312c','인공지능의 역기능','#negative','기술이나 관리의 결함에서 생기는 문제: 개인 정보 유출, 원인을 찾기 어려운 오작동. 쓰는 방식에서 생기는 문제(기술이 잘 작동해도 생김): 디지털 소외, 범죄 이용(딥페이크), 자율 무기 논쟁.',[
+ [1,'개인 정보 유출과 오작동은 기술이나 관리의 결함에서 생기는 역기능이다.'],
+ [1,'디지털 소외는 기술이 설계대로 잘 작동해도 쓰는 방식 때문에 생길 수 있는 문제이다.','','x1'],
+ [1,'인공지능의 오작동은 데이터에서 스스로 찾은 규칙으로 작동하기 때문에 원인을 밝히기 어렵다.'],
+ [0,'디지털 소외는 기술의 결함을 고치면 사라지는 문제이다.','기술이 잘 작동해도 쓰는 방식 때문에 생긴다.','x1'],
+ [0,'민원을 인공지능 상담 창구로만 받는 것은 모든 사람에게 편리한 순기능의 사례이다.','기계와 대화하기 어려운 사람은 오히려 소외된다.']]);
+K('312','312d','공정성 문제','#fairness','기술이 오류 없이 작동해도 공정하지 않을 수 있다(학습 데이터의 편견을 재생산, 설계에 따른 불리함). 「공정하다」의 뜻은 여럿이다: 같은 기준 적용, 처지에 따른 다른 대우, 집단별 결과가 고름. 셋을 한꺼번에 채우기는 어렵다.',[
+ [1,'학습 데이터에 사람의 편견과 차별이 섞여 있으면 인공지능은 이를 그대로 학습해 재생산한다.'],
+ [1,'「공정하다」의 뜻은 하나가 아니며, 서로 다른 공정 개념을 한꺼번에 채우기는 어렵다.'],
+ [0,'인공지능 판사는 계산으로 판단하므로 사람 판사보다 완벽하게 공정하다.','학습 데이터의 편견이 재생산되고, 공정의 기준도 하나가 아니다.'],
+ [0,'인공지능이 오류 없이 작동한다면 그 결과는 항상 공정하다.','오류 없이 작동해도 공정하지 않을 수 있다.']]);
+K('312','312e','인간의 역할','#human-role','사람의 세 역할: 훈련(Train: 치우침을 줄인 데이터로 학습시키고 틀린 예외를 판단해 다시 학습), 관리(Manage: 결과를 맹신하지 않고 오류 빈도를 살핌), 설명(Explain: 판단 과정을 설명). 인공지능은 학습 데이터와 비슷한 상황에서만 강하다.',[
+ [1,'판독 인공지능이 병을 표시하더라도 최종 진단은 의사가 내린다.'],
+ [1,'인공지능은 반복 작업과 빠른 판단에 강하지만, 학습 데이터와 비슷한 상황에서만 그렇다.'],
+ [0,'인공지능의 결과는 개발 단계에서만 점검하면 되고 사용 단계에서는 점검할 필요가 없다.','개발 단계와 사용 단계 모두에서 사람이 점검해야 한다.'],
+ [0,'「인공지능이 정했으므로 까닭은 알 수 없다」는 답은 설명의 역할을 다한 것이다.','판단 과정을 설명할 수 있어야 한다.']]);
+
+/* 3-1-3 */
+K('313','313a','산업 혁명과 4차 산업 혁명','#industry','1차: 18세기, 증기 기관, 기계화. 2차: 19~20세기, 전기 에너지, 대량 생산. 3차: 20세기 후반, 컴퓨터와 인터넷, 지식 정보. 4차: 오늘날, 사물 인터넷·빅데이터·인공지능, 지능화. 새 기술이 들어오면 일의 구성이 바뀐다.',[
+ [1,'2차 산업 혁명은 전기 에너지를 바탕으로 대량 생산이 이루어진 변화이다.','','x1'],
+ [1,'3차 산업 혁명의 핵심 기술은 컴퓨터와 인터넷이다.','','x2'],
+ [1,'4차 산업 혁명은 사물 인터넷, 빅데이터, 인공지능을 바탕으로 한 지능화가 특징이다.','','x2'],
+ [1,'지금까지의 산업 혁명에서는 없어진 일, 방식이 달라진 일, 새로 생긴 일이 함께 나타났다.'],
+ [0,'1차 산업 혁명은 전기 에너지를 이용한 대량 생산으로 시작되었다.','1차는 증기 기관을 이용한 기계화이다. 전기 에너지와 대량 생산은 2차이다.','x1'],
+ [0,'3차 산업 혁명의 특징은 인공지능에 의한 지능화이다.','지능화는 4차의 특징이다. 3차는 컴퓨터와 인터넷을 바탕으로 한 지식 정보 혁명이다.','x2']]);
+K('313','313b','인공지능과 일의 변화','#job-change','직업은 여러 업무의 묶음이고 기계는 그중 일부 업무를 맡는다. 기계가 맡기 쉬운지 보는 네 기준: 절차(순서가 정해져 반복되는가), 정답(판별 기준이 하나인가), 데이터(사례가 많이 쌓였는가), 책임(틀렸을 때 되돌리기 쉬운가). 「줄어든다」와 「없어진다」는 다르다.',[
+ [1,'하나의 직업은 여러 업무가 모인 것이며, 기계는 보통 그중 일부 업무를 맡는다.'],
+ [1,'순서가 정해져 있고 반복되는 업무일수록 기계가 맡기 쉽다.'],
+ [1,'유망 직업 전망은 예측이므로 조사 기관과 시점에 따라 순위가 바뀔 수 있다.'],
+ [0,'어떤 직업의 일자리가 「줄어든다」는 전망은 그 직업이 「없어진다」는 뜻이다.','「줄어든다」와 「없어진다」는 다르다.'],
+ [0,'틀렸을 때 되돌리기 어려운 업무일수록 기계에 맡기기 쉽다.','되돌리기 쉬운 업무일수록 맡기기 쉽다.'],
+ [0,'유망 직업 전망은 개인의 적성까지 반영해 만든 것이다.','전망은 사회 평균이어서 개인의 적성은 담지 못한다.']]);
+K('313','313c','새로 생기는 일','#new-jobs','새 일자리 두 갈래: ① 인공지능 기술 자체를 개발하고 관리하는 일 ② 기존 분야에 인공지능을 도구로 적용하며 달라지는 일. 더 많은 사람에게 해당하는 것은 ②이며, 필요한 것은 분야 지식과 출력 결과를 판단하는 능력이다.',[
+ [1,'기존 분야에 인공지능을 도구로 쓰는 일에서는 분야 지식과 출력 결과를 판단하는 능력이 필요하다.'],
+ [0,'인공지능 시대에는 인공지능 기술을 직접 개발하는 직업으로 진로를 바꾸어야만 한다.','더 많은 사람에게 해당하는 것은 기존 분야에서 인공지능을 도구로 쓰는 일이다.']]);
+K('313','313d','인공지능 시대를 준비하는 자세','#future-skills','필요한 능력 일곱 가지: 디지털 문해력, 창의력과 융합 능력, 문제 정의 능력, 데이터 비판적 검토 능력, 결과 설명 능력, 협업과 공감, 자기 주도 학습 능력. 인공지능 유창성 = 인공지능이 잘하는 것과 틀리는 곳을 알고 맡길 일을 나누며 결과를 검토하는 능력(코딩 실력이 아니다).',[
+ [1,'인공지능 유창성은 인공지능이 잘하는 것과 틀리는 곳을 알고 결과를 검토해 활용하는 능력이다.','','x1'],
+ [1,'무엇이 문제인지는 그 문제를 겪는 사람이 정하므로 문제 정의는 인공지능에 맡기기 어렵다.'],
+ [0,'인공지능 유창성은 프로그래밍(코딩) 실력을 뜻한다.','코딩 실력이 아니다. 프로그래밍은 여러 도구 가운데 하나이다.','x1'],
+ [0,'인공지능 시대에는 협업과 공감 능력의 중요성이 줄어든다.','협업과 공감은 필요한 일곱 가지 능력에 들어 있다.']]);
+
+/* 3-2-1 */
+K('321','321a','환각 현상','#hallucination','환각 = 사실이 아닌 내용을 사실처럼 출력하는 현상. 언어 모델은 다음에 올 법한 단어를 고를 뿐 참인지 확인하는 장치가 없다. 대응: 이름, 숫자, 출처를 원자료에서 직접 확인한다.',[
+ [1,'환각은 인공지능이 사실이 아닌 내용을 사실처럼 출력하는 현상이다.'],
+ [1,'언어 모델에는 출력한 내용이 참인지 확인하는 장치가 없다.'],
+ [0,'환각은 인공지능이 틀린 줄 알면서 일부러 숨길 때 일어난다.','틀린 줄 알면서 숨기는 것이 아니다. 다음에 올 법한 단어를 고르도록 학습되었을 뿐이다.'],
+ [0,'대화형 인공지능이 출처를 함께 제시하면 그 답은 믿어도 된다.','말투나 출처 표시만으로는 옳고 그름을 가릴 수 없다. 원자료에서 직접 확인해야 한다.']]);
+K('321','321b','순기능과 역기능','#negative','순기능 = 사람에게 이롭게 작동하는 것. 역기능 = 이롭게 만든 기술이 다른 목적으로 쓰이거나 예상 밖의 결과를 낳는 것(딥페이크, 필터 버블, 개인 정보의 목적 외 사용). 정확도 99%도 평균 100번에 한 번은 틀린다.',[
+ [1,'필터 버블은 성향에 맞는 정보만 보여 주어 모두가 그렇게 생각한다고 착각하게 만드는 현상이다.','','x1'],
+ [1,'동의받은 목적 밖으로 개인 정보를 쓰는 것도 인공지능의 역기능에 해당한다.'],
+ [1,'정확도가 99%인 인공지능도 평균 100번에 한 번은 틀리며, 그 무게는 분야마다 다르다.'],
+ [0,'필터 버블은 다양한 성향의 정보를 골고루 보여 주어 생기는 현상이다.','성향에 맞는 정보만 보여 주어 생긴다.','x1']]);
+K('321','321c','같은 기술, 다른 결과','#twoface','순기능과 역기능은 기술의 성질이 아니라 쓰인 결과에 붙는 이름이다. 결과를 가르는 것은 사람이 정하는 조건(동의 여부, 생성물임을 밝혔는지, 이의 제기 절차)이다. 물을 것은 「좋은가 나쁜가」가 아니라 「어떤 조건에서 쓸 것인가」이다.',[
+ [1,'같은 얼굴 인식 기술이 순기능과 역기능으로 갈리는 것은 동의 여부처럼 쓰인 조건이 다르기 때문이다.','','x1'],
+ [1,'순기능과 역기능은 기술의 성질이 아니라 쓰인 결과에 붙는 이름이다.'],
+ [0,'같은 기술이 이롭게도 해롭게도 쓰이는 것은 기술의 성능 차이 때문이다.','결과를 가른 것은 성능이 아니라 사람이 정하는 조건이다.','x1'],
+ [0,'「양날의 검」이라는 말은 기술 안에 좋은 면과 나쁜 면이 반씩 들어 있다는 뜻이다.','결과는 쓰인 조건에 따라 정해진다. 그렇게 읽으면 사람이 할 일이 사라진다.']]);
+K('321','321d','책임과 분배: 아직 답이 없는 문제','#negative2','인공지능은 처벌받거나 배상할 수 없으므로 책임은 사람이나 기관 사이에서 나뉘어야 하며, 그 기준은 아직 정립되는 중이다. 새 기술을 익힐 여유가 없는 사람은 격차가 생기기 쉽다.',[
+ [1,'인공지능은 처벌을 받거나 배상할 수 없으므로 책임은 사람이나 기관 사이에서 나뉘어야 한다.'],
+ [0,'자율 주행 사고의 책임을 누가 얼마나 지는지에 대한 기준은 이미 명확하게 합의되어 있다.','그 기준은 아직 정립되는 중이다.']]);
+K('321','321e','사람과 인공지능의 역할','#coexist','사람에게 알맞은 일: 문제 정하기, 전례 없는 상황에 대처하기, 상대의 사정 헤아리기, 가치가 충돌할 때 선택하기, 결과 책임지기. 인공지능에 알맞은 일: 대량 처리, 같은 기준의 반복, 데이터 속 규칙 찾기, 지속 감시, 비교 계산. 책임지는 일은 인공지능에게 옮길 수 없다.',[
+ [1,'공존은 「누가 더 똑똑한가」가 아니라 「어떤 성격의 일인가」로 역할을 나누어 보는 것이다.'],
+ [1,'결과를 책임지는 일은 인공지능에게 옮겨 갈 수 없다.'],
+ [0,'인공지능은 학습 데이터와 다른 낯선 상황에서도 사람보다 잘 작동한다.','학습 데이터와 비슷한 상황에서만 잘 작동하며, 낯선 상황에서는 확신 있게 틀릴 수 있다.']]);
+K('321','321f','공존 방안','#coexist2','세 방안: ① 일 나누어 맡기(인공지능은 자료를 제시, 사람은 검토하고 결정) ② 목표와 기준은 사람이 정하기 ③ 도입 후 점검과 개선(이의 창구, 되돌리는 절차). 인공지능의 결과를 검토 없이 따르는 것은 바람직하지 않다.',[
+ [1,'인공지능을 도입한 뒤에도 이의를 제기할 창구와 결정을 되돌리는 절차가 필요하다.'],
+ [1,'인공지능이 자료를 모아 제시하고 사람이 검토해 결정하는 것은 공존 방안의 하나이다.','','x1'],
+ [0,'인공지능의 결과는 객관적이므로 사람이 검토하지 않고 그대로 따르는 것이 바람직하다.','사람이 검토해 결정해야 한다. 확인을 건너뛰는 것이 오히려 어려움으로 꼽힌다.','x1']]);
+
+/* 3-2-2 */
+K('322','322a','데이터 편향성','#concept','데이터 편향 = 학습 데이터가 실제 세계를 고르게 담지 못하고 한쪽으로 치우친 상태. 악의가 없어도 과거 기록을 그대로 학습하면 치우침이 반복된다. GIGO: 입력이 부실하면 계산이 좋아도 결과를 믿을 수 없다. 모델에 편견이 있는 것이 아니라 사람의 결정이 반영된 결과이다.',[
+ [1,'데이터 편향은 학습 데이터가 실제 세계를 고르게 담지 못하고 한쪽으로 치우친 상태이다.'],
+ [1,'개발자에게 악의가 없어도 과거 기록을 그대로 학습하면 과거의 치우침이 반복된다.','','x1'],
+ [1,'계산 능력이 아무리 좋아도 데이터의 치우침을 바로잡지는 못한다.','','x2'],
+ [0,'인공지능의 판단은 계산 결과이므로 저절로 공정하다.','모델은 데이터의 치우침까지 함께 학습한다.','x2'],
+ [0,'데이터 편향은 개발자가 차별하려는 의도를 가질 때에만 생긴다.','의도 없이 특정 집단의 자료가 적게 모여도 생긴다.','x1']]);
+K('322','322b','데이터 편향과 알고리즘 편향','#kinds','데이터 편향: 「무엇을 학습했는가」의 문제. 알고리즘 편향: 사람이 목표, 판단 속성, 기준을 정하는 설계에서 생기는 치우침. 대리 지표 = 직접 재기 어려운 것을 대신 재는 값(재범 가능성 → 검거 기록). 데이터가 사실이어도 편향이 남을 수 있다.',[
+ [1,'알고리즘 편향은 사람이 목표와 판단 속성, 합격 기준을 정하는 설계 과정에서 생기는 치우침이다.','','x1'],
+ [1,'대리 지표는 알고 싶은 것을 직접 재기 어려울 때 대신 쓰는 값이다.'],
+ [1,'대리 지표를 잘못 정하면 데이터를 고르게 모아도 편향이 남는다.','','x2'],
+ [0,'학습 데이터가 모두 사실이라면 편향은 생기지 않는다.','무엇으로 대신 잴지를 정한 설계 때문에 데이터가 사실이어도 편향이 생길 수 있다.','x2'],
+ [0,'알고리즘 편향은 학습 데이터가 특정 집단에 쏠려 있어서 생기는 치우침을 말한다.','그것은 데이터 편향이다. 알고리즘 편향은 목표와 기준을 정하는 설계에서 생긴다.','x1']]);
+K('322','322c','편향이 스며드는 단계','#pipeline','편향이 개입하는 네 단계: ① 데이터 수집(선택 편향) ② 정제·레이블링(사람의 선입견) ③ 알고리즘 설계(알고리즘 편향) ④ 활용·확산(재생산). 피드백 루프: 치우친 판단이 만든 기록이 다시 학습되어 치우침이 커진다.',[
+ [1,'피드백 루프는 치우친 판단이 만든 기록이 다시 학습 데이터가 되어 치우침을 키우는 구조이다.'],
+ [1,'편향은 데이터 수집부터 활용까지 여러 단계에서 사람의 선택을 통해 들어온다.','','x1'],
+ [0,'편향은 데이터 수집 단계에서만 생기며 그 뒤의 단계에서는 생기지 않는다.','정제·레이블링, 알고리즘 설계, 활용·확산 단계에서도 들어온다.','x1']]);
+K('322','322d','정확도의 함정과 집단별 평가','#accuracy','전체 정확도가 높아도 소수 집단의 오류는 가려진다. 편향은 성능이 나쁘다는 신호가 아니라 성능이 고르지 않다는 신호로 나타난다. 집단별로 나누어 측정해야 드러난다(없애 주는 것은 아니다).',[
+ [1,'전체 정확도가 높아도 소수 집단에서 생긴 오류는 전체 수치에 거의 드러나지 않는다.','','x1'],
+ [1,'집단별로 나누어 측정하는 것은 편향을 없애는 방법이 아니라 드러내는 방법이다.'],
+ [0,'전체 정확도가 높은 인공지능은 모든 집단에 공정하게 작동한다고 볼 수 있다.','정확도가 높다는 것이 공정하다는 뜻은 아니다. 집단별로 나누어 보아야 한다.','x1']]);
+K('322','322e','편향을 줄이는 방법','#solution','편향을 없애는 공식은 없다. 줄이는 네 방법: ① 양질의 데이터(집단별 구성 확인) ② 목표와 기준을 밝혀 설계하기 ③ 판단 근거 보이기(설명 가능한 인공지능, XAI) ④ 도입 후 점검. 설명이 그럴듯해도 옳다는 뜻은 아니다.',[
+ [1,'설명 가능한 인공지능(XAI)은 판단에 크게 작용한 근거를 사람이 읽을 수 있게 제시하려는 방향이다.','','x1'],
+ [1,'성별 같은 값을 데이터에서 빼더라도 그와 상관된 다른 값이 남아 있으면 결과는 거의 같을 수 있다.'],
+ [1,'소수 집단의 자료를 이상치로 보고 지우면 정제 과정에서 편향이 생길 수 있다.'],
+ [0,'설명 가능한 인공지능이 제시한 근거가 그럴듯하면 그 판단은 옳다고 볼 수 있다.','설명은 검토의 재료일 뿐 결론이 아니다.','x1'],
+ [0,'편향을 완전히 없애는 공식이 알려져 있으므로 그대로 적용하면 된다.','없애는 공식은 없고, 줄이고 눈에 보이게 하는 방법이 있을 뿐이다.']]);
+K('322','322f','확증 편향','#cases2','확증 편향 = 자기 생각에 맞는 정보만 받아들이는 사람의 경향. 사람 쪽의 편향이어서 데이터 편향, 알고리즘 편향과 구별되며, 추천 기능이 이를 강화할 수 있다.',[
+ [1,'확증 편향은 자기 생각에 맞는 정보만 받아들이는 사람 쪽의 경향이다.','','x1'],
+ [0,'확증 편향은 학습 데이터가 치우쳐서 생기는 데이터 편향의 한 종류이다.','확증 편향은 사람 쪽의 편향이어서 데이터 편향, 알고리즘 편향과 구별된다.','x1']]);
+
+/* 3-2-3 */
+K('323','323a','윤리적 딜레마','#dilemma','그냥 어려운 문제: 답이 있지만 아직 못 찾은 것(자료를 모으면 가까워진다). 딜레마: 어느 쪽을 택해도 소중한 것 하나를 포기해야 하는 상황(자료를 모아도 포기가 사라지지 않는다). 무엇을 더 소중히 여길지는 사람이 정한다.',[
+ [1,'딜레마는 어느 쪽을 선택해도 소중한 것 하나를 포기해야 하는 상황이다.','','x1'],
+ [1,'그냥 어려운 문제는 자료를 더 모으거나 더 정밀하게 재면 답에 가까워진다.'],
+ [1,'무엇을 더 소중히 여길지는 데이터에 없으므로 사람이 우선순위를 정해야 한다.','','x2'],
+ [0,'딜레마는 자료를 충분히 모으면 포기 없이 해결할 수 있는 문제이다.','자료를 더 모아도 포기가 사라지지 않는다.','x1'],
+ [0,'컴퓨터는 계산을 정확히 하므로 윤리적 딜레마에서도 가장 좋은 답 하나를 계산해 낼 수 있다.','무엇을 먼저 볼지는 사람이 정해야 하며, 그 기준을 프로그램에 넣는 것도 사람이다.','x2']]);
+K('323','323b','트롤리 딜레마','#trolley','살고 죽는 사람의 수는 같아도, 선로를 바꾸는 상황과 사람을 밀어 떨어뜨리는 상황에서 답이 갈린다. 차이는 한 사람을 다섯을 구하는 수단으로 쓰고 직접 힘을 가하는지에 있다. 정답을 정하는 것이 아니라 판단 근거를 확인하는 생각 실험이다.',[
+ [1,'트롤리 딜레마는 사람들이 무엇을 근거로 판단하는지 알아보려고 만든 생각 실험이다.','','x1'],
+ [1,'트롤리 딜레마의 두 상황은 살고 죽는 사람의 수가 같아도 많은 사람의 답이 갈린다.','','x2'],
+ [0,'트롤리 딜레마의 두 상황에서 답이 갈리는 까닭은 살고 죽는 사람의 수가 다르기 때문이다.','수는 같다. 한 사람을 수단으로 쓰는지 같은 요소가 판단에 들어오기 때문이다.','x2'],
+ [0,'트롤리 딜레마는 실제로 일어난 사고를 바탕으로 정답을 찾는 문제이다.','상상 속 생각 실험이며 정답을 정하지 않는다.','x1']]);
+K('323','323c','공리주의와 의무주의','#views','공리주의: 결과를 보고 이로움과 해로움을 더해 전체로 더 나은 쪽이 옳다(문제: 소수에게 불이익). 의무주의: 지켜야 할 의무를 보고 판단하며 사람을 수단으로 써서는 안 된다(문제: 막을 수 있던 큰 피해를 방치). 두 자가 다른 답을 가리킬 때가 딜레마이다.',[
+ [1,'공리주의는 결과를 보고 전체로 더 나은 쪽을 옳다고 판단한다.','','x1'],
+ [1,'의무주의는 결과가 좋아지더라도 사람을 다른 목적의 수단으로 써서는 안 된다고 본다.'],
+ [1,'공리주의에 따르면 전체의 합이 커질 때 소수에게 불이익을 주는 결론이 나올 수 있다.'],
+ [0,'의무주의는 결과의 이로움과 해로움을 모두 더해 더 나은 쪽을 고른다.','그것은 공리주의이다. 의무주의는 지켜야 할 의무를 본다.','x1'],
+ [0,'공리주의와 의무주의 가운데 한쪽은 옳고 다른 쪽은 틀린 판단 기준이다.','서로 다른 것을 재는 두 개의 자로 보는 것이 낫다.']]);
+K('323','323d','자율 주행과 의료의 딜레마','#cases','자율 주행차는 사고 순간에 고민하지 않고 사람이 미리 정해 둔 규칙과 목표대로 움직인다. 진짜 물음은 무엇을 먼저 지키게 할지와 누가 정하는지이다. 의료에서 프로그램은 후보를 제시할 뿐이고 선택의 주체는 의사이다. 모럴 머신 조사는 의견을 모은 것일 뿐 옳은 규칙을 밝힌 것이 아니다.',[
+ [1,'자율 주행 자동차가 무엇을 먼저 지킬지는 사고 순간이 아니라 사람이 미리 정해 둔 규칙에 따른다.','','x1'],
+ [1,'의료 현장에서 인공지능은 치료 후보를 제시할 뿐이며 선택의 주체는 의사이다.'],
+ [1,'모럴 머신 조사는 사람들의 의견을 모은 것이지 어떤 규칙이 옳은지를 밝힌 것이 아니다.','','x2'],
+ [0,'자율 주행 자동차는 사고 순간에 스스로 고민해서 누구를 지킬지 판단한다.','사람이 미리 정해 둔 규칙이나 목표에 따라 움직인다.','x1'],
+ [0,'많은 사람이 고른 쪽을 규칙으로 정하면 윤리적으로 옳은 규칙이 된다.','많이 선택했다는 것과 옳다는 것은 다르다. 조사 결과는 논의의 출발점이다.','x2']]);
+K('323','323e','윤리적 쟁점','#issues','얼굴 인식, 개인 맞춤 추천, 창작물 생성, 군사용 인공지능의 공통점: 「기술로 가능한가」는 지나간 물음이고, 남은 물음은 「허용할 것인가, 어떤 조건에서 허용할 것인가」이다. 사회가 함께 정할 문제이다.',[
+ [1,'인공지능 윤리 쟁점에서 남은 물음은 「허용할 것인가, 어떤 조건에서 허용할 것인가」이다.','','x1'],
+ [0,'얼굴 인식이나 창작물 생성을 둘러싼 쟁점의 핵심은 그것이 기술로 가능한가이다.','「기술로 가능한가」는 이미 지나간 물음이다.','x1']]);
+
+/* 3-2-4 */
+K('324','324a','인공지능 사고의 책임','#responsibility','책임 주체 네 가지: 개발자(예외 상황 대비, 한계 알리기), 운영자(사람이 확인하는 절차, 중단하고 되돌리는 방법), 사용자, 허용한 제도. 책임은 여러 주체에 걸치는 경우가 많다. 「모두의 책임」으로 끝내면 아무도 지지 않는다.',[
+ [1,'인공지능 사고의 책임은 개발자, 운영자, 사용자 등 여러 주체에 걸쳐 있는 경우가 많다.','','x1'],
+ [1,'기능의 한계를 정확히 알리는 책임은 개발자에게 있다.'],
+ [1,'운전 보조 기능을 켰더라도 운전자가 앞을 지켜볼 의무는 사라지지 않는다.','','x2'],
+ [0,'인공지능 사고의 책임은 언제나 개발자 한 사람에게만 있다.','한 주체에만 있는 경우는 드물다.','x1'],
+ [0,'운전 보조 기능을 켠 뒤에 난 사고에서는 운전자에게 책임이 없다.','기능을 켰다고 앞을 지켜볼 의무가 사라지지 않는다.','x2']]);
+K('324','324b','윤리 기준이 필요한 까닭','#ethics','법이 있어도 윤리 기준이 필요한 이유: 법은 기술보다 늦게 만들어진다, 법은 최소 기준만 정한다, 서비스는 국경을 넘는다. 한계: 대개 어겼을 때의 처벌 규정이 없다.',[
+ [1,'법은 기술보다 늦게 만들어지고 최소 기준만 정하므로 윤리 기준이 따로 필요하다.'],
+ [1,'윤리 기준에는 대개 어겼을 때의 처벌 규정이 없다.','','x1'],
+ [0,'윤리 기준은 법과 같아서 어기면 반드시 처벌을 받는다.','대개 처벌 규정이 없다.','x1']]);
+K('324','324c','국가 인공지능 윤리 기준','#principles','2020년 발표. 최고 가치: 인간성. 3대 원칙: 인간 존엄성, 사회의 공공선, 기술의 합목적성. 10대 핵심 요건: 인권 보장, 프라이버시 보호, 다양성 존중, 침해 금지, 공공성, 연대성, 데이터 관리, 책임성, 안전성, 투명성.',[
+ [1,'우리나라 국가 인공지능 윤리 기준의 최고 가치는 인간성이다.','','x1'],
+ [1,'국가 인공지능 윤리 기준의 3대 원칙은 인간 존엄성, 사회의 공공선, 기술의 합목적성이다.','','x2'],
+ [1,'투명성은 판단 근거를 보여 주는 것이지 그 근거가 옳다는 보장은 아니다.'],
+ [0,'우리나라 국가 인공지능 윤리 기준의 최고 가치는 기술의 효율성이다.','최고 가치는 인간성이다.','x1'],
+ [0,'국가 인공지능 윤리 기준의 3대 원칙은 투명성, 안전성, 책임성이다.','이 셋은 10대 핵심 요건에 속한다. 3대 원칙은 인간 존엄성, 사회의 공공선, 기술의 합목적성이다.','x2']]);
+K('324','324d','원칙끼리 부딪힐 때','#conflict','충돌하는 쌍: 투명성 ↔ 프라이버시 보호, 다양성 존중 ↔ 데이터 관리, 안전성 ↔ 공공성, 다양성 존중 ↔ 성능. 공정성의 세 뜻(같은 기준, 처지를 감안, 집단별 결과가 고름)은 동시에 만족하기 어려우므로 어떤 공정성을 택했는지 밝혀야 한다.',[
+ [1,'판단 근거를 자세히 공개할수록 개인 정보가 드러날 위험이 커져 투명성과 프라이버시 보호가 부딪힌다.'],
+ [1,'공정성에는 여러 뜻이 있어 어떤 공정성을 택했는지 밝혀야 한다.','','x1'],
+ [0,'공정성의 뜻은 하나이므로 「공정하게만 만들면 된다」는 말은 충분한 기준이 된다.','공정성의 뜻이 여럿이고 동시에 만족되지 않을 수 있어 부족하다.','x1'],
+ [0,'10대 핵심 요건은 서로 충돌하지 않으므로 언제나 모두 함께 지킬 수 있다.','요건끼리 부딪히는 경우가 있다.']]);
+K('324','324e','누가 무엇을 할 수 있나','#practice','개발자: 차별 요소 점검, 예외 대비, 한계 알리기. 운영자: 사람의 확인을 절차로 만들기, 이의 통로와 되돌리는 방법 마련, 목적 외 사용 금지. 사용자: 근거를 묻고 결과를 그대로 옮기지 않기, 해로운 목적으로 쓰지 않기.',[
+ [1,'운영자는 사람의 확인을 개인의 성실성이 아니라 절차로 만들어야 한다.'],
+ [1,'사용자는 인공지능의 결과를 그대로 옮기지 않고 근거를 물어야 한다.'],
+ [0,'인공지능의 차별 문제는 개발 단계에서 한 번 점검하면 도입 뒤에는 다시 살필 필요가 없다.','차별은 도입 뒤에야 드러나는 경우가 많아 계속 측정해야 한다.']]);
+
+/* Ⅲ단원 사례·짝짓기·순서 */
+G({id:'c311a',note:'311',cid:'311b',kind:'A',mode:'pick',pstem:x=>x+' 단계에 해당하는 사례만을 〈보기〉에서 있는 대로 고른 것은?',
+ cats:{'자동화':['정해진 코스대로만 도는 세탁기','같은 동작을 되풀이하는 조립 기계','정해진 시각에 켜지고 꺼지는 가로등'],
+  '지능화':['도로 상황을 파악해 스스로 주행하는 자율주행차','시청 기록을 학습해 사람마다 다른 목록을 보여 주는 추천 시스템','과거 기록을 학습해 계절마다 점등 시각을 스스로 조정하는 가로등']}});
+G({id:'c311b',note:'311',cid:'311e',kind:'A',mode:'match',mstem:'(가)~(다)가 인공지능이 가져온 변화의 네 갈래 가운데 어디에 해당하는지 옳게 짝지은 것은?',
+ cats:{'전문 지식의 활용 범위 확대':['의료 영상의 판독을 보조한다.','법률 문서의 검토를 보조한다.'],'생산성 향상':['물류 창고에서 물품을 자동으로 분류한다.','고객 문의에 챗봇이 응답한다.'],
+  '비용 감소':['번역과 자막을 무료로 쓸 수 있게 된다.'],'개인별 맞춤 서비스':['사람마다 다른 추천 목록을 보여 준다.','학생마다 틀린 문제에 맞춘 복습 문제를 낸다.']}});
+G({id:'c311c',note:'311',cid:'311e',kind:'C',mode:'match',mstem:'(가)~(다)는 인공지능이 가져온 변화에 따르는 유의할 점이다. 각각 어느 갈래의 유의할 점인지 옳게 짝지은 것은?',
+ cats:{'전문 지식의 활용 범위 확대':['오류가 났을 때 책임 소재가 불분명하다.'],'생산성 향상':['그 업무를 맡던 사람의 업무가 달라진다.'],
+  '비용 감소':['기술을 가진 소수에게 이익이 집중된다.'],'개인별 맞춤 서비스':['기록이 수집되고 접하는 정보의 범위가 좁아진다.']}});
+O({id:'o311',note:'311',cid:'311a',take:4,stem:'다음은 인공지능의 발전 과정에서 있었던 일이다. 먼저 일어난 것부터 순서대로 옳게 나열한 것은?',
+ steps:['튜링 테스트가 제안되었다.','「인공지능」이라는 용어가 등장하였다.','전문가 시스템이 널리 쓰였다.','컴퓨터가 체스 챔피언을 이겼다.','컴퓨터가 바둑 프로 기사를 이겼다.','대규모 언어 모델이 등장하였다.']});
+G({id:'c312a',note:'312',cid:'312b',kind:'A',mode:'match',mstem:'(가)~(다)가 인공지능으로 풀기 어려운 까닭을 옳게 짝지은 것은?',
+ cats:{'데이터 부재':['처음 겪는 재난이라 과거 기록이 없다.','새로 나타난 감염병의 초기라 자료가 없다.'],'데이터 편향':['특정 지역과 연령의 자료로만 예측 모델을 만들었다.'],
+  '정답이 하나가 아닌 문제':['한정된 예산을 어디에 먼저 쓸지 의견이 나뉜다.'],
+  '기술로 해결할 문제가 아닌 경우':['문제의 원인이 제도에 있는 가난 문제이다.','출입 기록으로 늦는 학생은 찾았지만 왜 늦는지는 알 수 없다.']}});
+G({id:'c312b',note:'312',cid:'312c',kind:'A',mode:'pick',
+ pstem:x=>x==='사용 방식'?'기술이 설계대로 잘 작동해도 쓰는 방식 때문에 생기는 문제만을 〈보기〉에서 있는 대로 고른 것은?':'기술이나 관리의 결함에서 생기는 문제만을 〈보기〉에서 있는 대로 고른 것은?',
+ names:{'사용 방식':'쓰는 방식에서 생기는 문제','관리 결함':'기술이나 관리의 결함에서 생기는 문제'},
+ cats:{'관리 결함':['교통량 측정 카메라에 쌓인 번호판과 얼굴 기록이 유출된다.','도움이 필요한 가구를 모델이 빠뜨리는데 원인을 찾기 어렵다.'],
+  '사용 방식':['민원을 인공지능 창구로만 받아 기계에 익숙하지 않은 어르신이 소외된다.','지인의 목소리와 얼굴을 흉내 낸 딥페이크로 돈을 요구한다.','선거 직전에 후보가 하지 않은 말을 하는 가짜 영상을 퍼뜨린다.']}});
+G({id:'c312c',note:'312',cid:'312e',kind:'C',mode:'match',distinct:true,mstem:'(가)~(다)에 해당하는 사람의 역할을 옳게 짝지은 것은?',
+ cats:{'훈련':['학습 데이터의 치우침을 줄이고, 인공지능이 틀린 예외를 사람이 판단해 다시 학습시킨다.'],'관리':['결과를 맹신하지 않고 오류가 얼마나 자주 나는지 계속 살핀다.'],
+  '설명':['자동으로 내려진 결정의 까닭을 당사자가 알 수 있게 밝힌다.']}});
+G({id:'c313a',note:'313',cid:'313a',kind:'C',mode:'match',mstem:'(가)~(다)에 해당하는 산업 혁명을 옳게 짝지은 것은?',
+ cats:{'1차 산업 혁명':['증기 기관을 바탕으로 한 기계화'],'2차 산업 혁명':['전기 에너지를 바탕으로 한 대량 생산'],'3차 산업 혁명':['컴퓨터와 인터넷을 바탕으로 한 지식 정보 혁명'],
+  '4차 산업 혁명':['사물 인터넷, 빅데이터, 인공지능을 바탕으로 한 지능화']}});
+G({id:'c313b',note:'313',cid:'313b',kind:'A',mode:'match',mstem:'(가)~(다)는 어떤 업무를 기계가 맡기 쉬운 까닭이다. 각각 어느 기준에 해당하는지 옳게 짝지은 것은?',
+ cats:{'절차':['주차 요금 계산은 순서가 정해져 있고 되풀이된다.'],'정답':['맞고 틀림을 가리는 기준이 하나로 정해져 있다.'],
+  '데이터':['주소 판독은 사례가 많이 쌓여 있어 학습할 수 있다.'],'책임':['틀리더라도 쉽게 되돌릴 수 있다.']}});
+G({id:'c321a',note:'321',cid:'321e',kind:'A',mode:'pick',pstem:x=>x+'에게 더 알맞은 일만을 〈보기〉에서 있는 대로 고른 것은?',
+ names:{'사람':'사람에게 알맞은 일','인공지능':'인공지능에 알맞은 일'},
+ cats:{'사람':['무엇이 문제인지 정하기','전례가 없는 상황에 대처하기','상대의 사정을 헤아리기','가치가 충돌할 때 선택하기','결과를 책임지기'],
+  '인공지능':['많은 양의 자료를 처리하기','같은 기준을 되풀이해 적용하기','데이터 속에서 규칙 찾기','쉬지 않고 계속 감시하기','여러 경우를 비교해 계산하기']}});
+G({id:'c321b',note:'321',cid:'321b',kind:'A',mode:'pick',pstem:x=>'인공지능의 '+x+'에 해당하는 사례만을 〈보기〉에서 있는 대로 고른 것은?',
+ cats:{'순기능':['의료 영상에서 작은 변화를 표시해 의사를 돕는다.','감염병의 확산을 예측한다.','거동이 불편한 사람을 로봇이 돕는다.','교통 흐름에 맞추어 신호 시간을 조정한다.'],
+  '역기능':['하지 않은 말을 한 것처럼 영상을 조작한다.','성향에 맞는 정보만 보여 주어 생각이 한쪽으로 쏠린다.','출결 확인용으로 모은 얼굴 자료를 수업 태도 평가에 쓴다.','가짜 폭발 사진이 퍼져 금융 시장이 흔들린다.']}});
+G({id:'c322a',note:'322',cid:'322b',kind:'A',mode:'match',mstem:'(가)~(다)에 나타난 편향의 종류를 옳게 짝지은 것은?',
+ cats:{'데이터 편향':['학습 사진이 특정 집단에 쏠려 다른 집단의 얼굴을 잘 알아보지 못한다.','학습 자료가 영어에 몰려 사용 인구가 적은 언어의 성능이 낮다.','사람이 쓴 글의 고정관념을 학습해 의사는 남성, 간호사는 여성으로 번역한다.'],
+  '알고리즘 편향':['재범 가능성을 과거의 검거 기록으로 대신 재도록 설계하였다.','개인의 답안 대신 학교의 과거 성적 분포로 등급을 매기도록 설계하였다.','성실함을 지각 횟수로 대신 재도록 설계하였다.'],
+  '확증 편향':['사용자가 자기 생각에 맞는 정보만 받아들인다.']}});
+G({id:'c322b',note:'322',cid:'322c',kind:'C',mode:'match',mstem:'(가)~(다)의 편향이 주로 개입하는 단계를 옳게 짝지은 것은?',
+ cats:{'데이터 수집':['모으는 자료가 한쪽으로 쏠리는 선택 편향'],'정제·레이블링':['데이터에 의미를 붙이는 사람의 선입견'],'알고리즘 설계':['목표와 기준을 정하면서 생기는 알고리즘 편향'],
+  '활용·확산':['치우친 결과가 다시 학습되어 커지는 재생산']}});
+G({id:'c323a',note:'323',cid:'323c',kind:'A',mode:'pick',pstem:x=>x+'의 관점에 해당하는 것만을 〈보기〉에서 있는 대로 고른 것은?',
+ cats:{'공리주의':['다섯 명이 사는 쪽이 전체로 더 낫다고 본다.','트롤리 딜레마의 두 상황을 같게 판단한다.','이로움과 해로움을 모두 더해 비교한다.'],
+  '의무주의':['결과가 좋아져도 사람을 수단으로 써서는 안 된다고 본다.','사람을 밀어 떨어뜨리는 행동은 결과와 관계없이 허용하지 않는다.','지켜야 할 선을 넘지 않는지를 묻는다.']}});
+G({id:'c323b',note:'323',cid:'323e',kind:'C',mode:'match',mstem:'(가)~(다)의 우려가 따르는 인공지능 활용 분야를 옳게 짝지은 것은?',
+ cats:{'얼굴 인식':['지나가는 모든 사람이 계속 찍히고, 아직 행동하지 않은 사람을 미리 분류하는 데 쓰일 수 있다.'],
+  '개인 맞춤 추천':['사용자의 행동을 계속 수집해야 하고, 무엇을 보게 될지를 시스템이 정한다.'],
+  '창작물 생성':['결과물의 권리가 누구에게 있는지, 학습에 쓰인 작품의 창작자를 어떻게 대할지 정리되지 않았다.'],
+  '군사용 인공지능':['사람의 개입 없이 사람의 목숨을 빼앗는 결정을 내려도 되는지 합의된 답이 없다.']}});
+G({id:'c323c',note:'323',cid:'323a',kind:'A',mode:'pick',targets:['딜레마'],pstem:()=>'자료를 더 모아도 포기가 사라지지 않는 딜레마에 해당하는 것만을 〈보기〉에서 있는 대로 고른 것은?',
+ names:{'딜레마':'딜레마','어려운 문제':'답이 있지만 아직 못 찾은, 그냥 어려운 문제'},
+ cats:{'어려운 문제':['사진 속 동물이 무엇인지 알아맞히기','내일의 강수량 예측하기','가장 빠른 길 찾기'],
+  '딜레마':['한 사람의 사생활 보호와 여러 사람의 안전을 위한 기록 열람 사이에서 고르기','검증된 기존 치료법과 인공지능이 추천한 새 치료법 가운데 하나를 고르기','선로를 바꾸어 다섯 명을 살리고 한 명을 희생시킬지 정하기']}});
+G({id:'c324a',note:'324',cid:'324a',kind:'A',mode:'match',mstem:'(가)~(다)의 문제에 대해 먼저 책임을 물을 주체를 옳게 짝지은 것은?',
+ cats:{'개발자':['학습 자료에 특정 사람들이 적게 들어 있어 로봇이 어린아이를 알아보지 못하였다.','기능의 한계를 정확히 알리지 않았다.'],
+  '운영자':['아이가 많은 시간대에도 순찰 로봇을 운행하게 두었다.','사람이 확인하는 절차와 중단하는 방법을 마련하지 않았다.'],
+  '사용자':['운전 보조 기능을 켜 두고 앞을 지켜보지 않았다.','해로운 목적으로 인공지능을 사용하였다.']}});
+G({id:'c324b',note:'324',cid:'324c',kind:'C',mode:'pick',targets:['요건'],pstem:()=>'국가 인공지능 윤리 기준의 10대 핵심 요건에 해당하는 것만을 〈보기〉에서 있는 대로 고른 것은?',
+ names:{'요건':'10대 핵심 요건','아님':'10대 핵심 요건이 아닌 것'},
+ cats:{'요건':['인권 보장','프라이버시 보호','다양성 존중','침해 금지','공공성','연대성','데이터 관리','책임성','안전성','투명성'],'아님':['수익성','신속성','효율성','경쟁력']}});
+G({id:'c324c',note:'324',cid:'324d',kind:'C',mode:'match',mstem:'(가)~(다)의 상황에서 서로 부딪히는 원칙을 옳게 짝지은 것은?',
+ cats:{'투명성 ↔ 프라이버시 보호':['판단 근거를 자세히 보일수록 개인 정보가 드러날 위험이 커진다.'],'다양성 존중 ↔ 데이터 관리':['집단별 차이를 확인하려면 민감한 정보를 모아야 한다.'],
+  '안전성 ↔ 공공성':['확인 절차가 많아지면 필요한 사람에게 늦게 제공된다.'],'다양성 존중 ↔ 성능':['특정 집단의 오류를 줄이면 전체 성능이 떨어질 수 있다.']}});
+G({id:'c324d',note:'324',cid:'324c',kind:'C',mode:'match',distinct:true,mstem:'(가)~(다)가 뜻하는 국가 인공지능 윤리 기준의 3대 원칙을 옳게 짝지은 것은?',
+ cats:{'인간 존엄성':['사람에게 해가 되지 않게 한다.'],'사회의 공공선':['소외되는 사람이 없게 한다.'],'기술의 합목적성':['사람에게 도움이 되게 한다.']}});
+O({id:'o322',note:'322',cid:'322c',take:4,stem:'다음은 학습 데이터가 만들어져 쓰이기까지의 단계 가운데 일부이다. 먼저 하는 것부터 순서대로 옳게 나열한 것은?',
+ steps:['원시 데이터 수집','정제','레이블링','검수','저장','활용']});
+
+/* ---------- 출제 엔진 ---------- */
+let QSEQ=0;
+const fx=v=>String(+(+v).toFixed(3));
+const cm=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+function mkQ(o){o.id='q'+(++QSEQ)+Math.random().toString(36).slice(2,6);o.ans=o.opts.findIndex(x=>x.ok);return o;}
+function setPos(q,pos){if(q.fixed)return;const c=q.opts.find(x=>x.ok);const rest=shuf(q.opts.filter(x=>!x.ok));rest.splice(pos,0,c);q.opts=rest;q.ans=pos;}
+function tbl(head,rows,cls){return '<table class="tb'+(cls?' '+cls:'')+'"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>i===0?'<th>'+c+'</th>':'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';}
+
+/* 〈보기〉 조합형 */
+const SUBS=[[0],[1],[2],[0,1],[0,2],[1,2],[0,1,2]];
+function boxQ(o,items){
+  const truth=items.map(x=>!!x.t),cor=[0,1,2].filter(i=>truth[i]).join('');
+  const others=shuf(SUBS.filter(s=>s.join('')!==cor)).slice(0,4).map(s=>s.join(''));
+  const all=SUBS.filter(s=>s.join('')===cor||others.indexOf(s.join(''))>=0);
+  const pw=o.posWord||'옳은 설명',nw=o.negWord||'틀린 설명';
+  o.box=items.map((x,i)=>KN[i]+'. '+x.s);
+  o.opts=all.map(s=>{const ok=s.join('')===cor;const parts=[];
+    if(!ok)for(let i=0;i<3;i++){const inS=s.indexOf(i)>=0;
+      if(inS&&!truth[i])parts.push(KN[i]+'은 '+nw+'이에요.'+(items[i].w?' '+items[i].w:''));
+      if(!inS&&truth[i])parts.push(KN[i]+'은 '+pw+'인데 고르지 않았어요.'+(items[i].w?' '+items[i].w:''));}
+    return {h:s.map(i=>KN[i]).join(', '),ok,why:parts.join(' ')};});
+  o.fixed=true;
+  o.sol=items.map((x,i)=>'<b>'+KN[i]+'.</b> '+(x.t?(o.posMark||'옳음'):(o.negMark||'틀림'))+(x.w?' — '+x.w:'')).join('<br>');
+  return mkQ(o);
+}
+
+/* 짝짓기형 */
+function matchQ(o,cor,cats,opt){
+  opt=opt||{};const labs=opt.labs||GA;const seen=new Set([cor.join('|')]);const wrongs=[];let guard=0;
+  while(wrongs.length<4&&guard++<600){const w=cor.slice();
+    if(opt.distinct){const p=shuf(cor);for(let i=0;i<3;i++)w[i]=p[i];}
+    else sample([0,1,2],pick([1,1,2,2,3])).forEach(i=>{w[i]=pick(cats.filter(c=>c!==cor[i]));});
+    const k=w.join('|');if(seen.has(k))continue;seen.add(k);wrongs.push(w);}
+  const show=a=>a.map((c,i)=>'<span class="pr"><i>'+labs[i]+'</i> '+c+'</span>').join(' ');
+  const whyAt=opt.whyAt||(i=>labs[i]+'는 '+cor[i]+'에 해당해요.');
+  o.opts=[{h:show(cor),ok:true}].concat(wrongs.map(w=>({h:show(w),ok:false,why:[0,1,2].filter(i=>w[i]!==cor[i]).map(whyAt).join(' ')})));
+  return mkQ(o);
+}
+
+/* 순서 나열형 */
+function mkOrd(d){
+  let steps=d.steps;
+  if(d.take&&steps.length>d.take){const idx=sample(steps.map((_,i)=>i),d.take).sort((a,b)=>a-b);steps=idx.map(i=>d.steps[i]);}
+  const n=steps.length;let lab;do{lab=shuf(steps.map((_,i)=>i));}while(lab.every((v,i)=>v===i));
+  const cor=steps.map((_,si)=>lab.indexOf(si));const txt=s=>s.map(l=>GA[l]).join(' → ');
+  const seen=new Set([cor.join()]);const wr=[];let guard=0;
+  while(wr.length<4&&guard++<500){const w=cor.slice();for(let k=pick([1,1,2]);k>0;k--){const i=R(n),j=R(n);const t=w[i];w[i]=w[j];w[j]=t;}
+    const key=w.join();if(seen.has(key))continue;seen.add(key);wr.push(w);}
+  const why=w=>{for(let i=0;i<n;i++)if(w[i]!==cor[i])return i===0?'맨 처음은 「'+steps[0]+'」이에요.':'「'+steps[i-1]+'」 다음은 「'+steps[i]+'」이에요.';return '';};
+  return mkQ({cid:d.cid,fmt:'M',stem:d.stem,lines:lab.map((si,li)=>GA[li]+' '+steps[si]),
+    opts:[{h:txt(cor),ok:true}].concat(wr.map(w=>({h:txt(w),ok:false,why:why(w)}))),
+    sol:'옳은 순서: '+steps.map((s,i)=>(i?' → ':'')+s).join('')});
+}
+
+/* 진술형(옳은 것 / 옳지 않은 것 / 보기 조합) */
+function stPool(note){return ST.filter(s=>s.n===note&&(SET.ref||!s.ref));}
+function mkStmt(note,focus,ctx){
+  ctx=ctx||{};const used=ctx.usedSt||(ctx.usedSt=new Set());
+  const pool=stPool(note),T=pool.filter(s=>s.t),F=pool.filter(s=>!s.t);
+  const fresh=a=>{const f=a.filter(s=>!used.has(s.i));return f.length?f:a;};
+  let key=null;
+  if(focus){const c=pool.filter(s=>s.c===focus);if(c.length)key=pick(fresh(c));}
+  const fm=[];
+  if(F.length>=4&&T.length&&(!key||key.t))fm.push('T','T','T');
+  if(T.length>=4&&F.length&&(!key||!key.t))fm.push('F','F','F');
+  fm.push('B','B','B','B');
+  const fmt=pick(fm);
+  const take=(arr,k,ex)=>{const out=[],xs=new Set(ex.filter(s=>s.x).map(s=>s.x)),ids=new Set(ex.map(s=>s.i));
+    const pass=(list,strict)=>{for(const s of list){if(out.length>=k)return;if(ids.has(s.i))continue;if(strict&&s.x&&xs.has(s.x))continue;ids.add(s.i);if(s.x)xs.add(s.x);out.push(s);}};
+    pass(shuf(arr.filter(s=>!used.has(s.i))),true);pass(shuf(arr),true);pass(shuf(arr),false);return out;};
+  const topic=NOTE[note].topic;let q;
+  if(fmt==='T'&&(key||T.length)){
+    if(!key)key=pick(fresh(T));const wr=take(F,4,[key]);
+    q=mkQ({fmt:'T',stem:topic+'에 대한 설명으로 옳은 것은?',
+      opts:[{h:key.s,ok:true,ex:'옳은 설명입니다.'+(key.w?' '+key.w:'')}].concat(wr.map(s=>({h:s.s,ok:false,why:'이 보기는 틀린 설명이에요. '+s.w,ex:'틀림 — '+s.w})))});
+    [key].concat(wr).forEach(s=>used.add(s.i));
+  }else if(fmt==='F'){
+    if(!key)key=pick(fresh(F));const rt=take(T,4,[key]);
+    q=mkQ({fmt:'F',stem:topic+'에 대한 설명으로 옳지 <u>않은</u> 것은?',
+      opts:[{h:key.s,ok:true,ex:'틀린 설명이어서 정답입니다. '+key.w}].concat(rt.map(s=>({h:s.s,ok:false,why:'이 보기는 옳은 설명이에요.'+(s.w?' '+s.w:''),ex:'옳은 설명'+(s.w?' — '+s.w:'')})))});
+    [key].concat(rt).forEach(s=>used.add(s.i));
+  }else{
+    if(!key)key=pick(fresh(pool));let it=[key].concat(take(pool,2,[key]));
+    if(!it.some(s=>s.t)){const t=take(T,1,it.slice(0,2));it=[it[0],it[1],t[0]];}
+    it=shuf(it);it.forEach(s=>used.add(s.i));
+    q=boxQ({fmt:'B',stem:topic+'에 대한 설명으로 옳은 것만을 〈보기〉에서 있는 대로 고른 것은?'},it.map(s=>({s:s.s,t:s.t,w:s.w})));
+  }
+  q.cid=key.c;return q;
+}
+
+/* 사례 판단·짝짓기 */
+function mkCase(g){
+  const cats=Object.keys(g.cats),nm=c=>(g.names&&g.names[c])||c;
+  let mode=g.mode;if(mode==='both')mode=pick(['pick','match']);
+  if(mode==='pick'){
+    const X=pick(g.targets||cats),inX=g.cats[X],out=[];
+    cats.forEach(c=>{if(c!==X)g.cats[c].forEach(s=>out.push({s,c}));});
+    const k=pick([1,1,2,2,2,3].filter(n=>n<=inX.length&&3-n<=out.length));
+    const items=shuf(sample(inX,k).map(s=>({s,t:true,w:''})).concat(sample(out,3-k).map(o=>({s:o.s,t:false,w:nm(o.c)+'에 해당해요.'}))));
+    return boxQ({cid:g.cid,fmt:g.kind==='A'?'사례':'B',stem:g.pstem(X),posWord:'해당하는 것',negWord:'해당하지 않는 것',posMark:'해당함',negMark:'해당하지 않음'},items);
+  }
+  const all=[];cats.forEach(c=>g.cats[c].forEach(s=>all.push({s,c})));
+  let it;for(let t=0;t<80;t++){it=sample(all,3);const u=new Set(it.map(x=>x.c)).size;if(g.distinct?u===3:u>=2)break;}
+  return matchQ({cid:g.cid,fmt:g.kind==='A'?'사례':'M',stem:g.mstem,lines:it.map((x,i)=>GA[i]+' '+x.s),
+    sol:it.map((x,i)=>'<b>'+GA[i]+'</b> '+x.c).join('<br>')},it.map(x=>x.c),cats,{distinct:g.distinct});
+}
+
+/* 숫자 보기 만들기: 정답과 오답 후보를 받아 크기순 5개 */
+function numOpts(cor,cands,o){
+  o=o||{};const fmt=o.fmt||(v=>String(v));const out=[{v:cor,ok:true}],seen=new Set([fmt(cor)]);
+  const okv=v=>v!=null&&isFinite(v)&&(o.min==null||v>=o.min)&&(o.max==null||v<=o.max);
+  for(const c of cands){if(out.length>=5)break;const v=c[0];if(!okv(v))continue;const k=fmt(v);if(seen.has(k))continue;seen.add(k);out.push({v,why:c[1]});}
+  const step=o.step||1;let i=1;
+  while(out.length<5&&i<400){for(const s of (R(2)?[1,-1]:[-1,1])){if(out.length>=5)break;const v=+(cor+s*i*step).toFixed(6);if(!okv(v))continue;const k=fmt(v);if(seen.has(k))continue;seen.add(k);out.push({v,why:o.defWhy||''});}i++;}
+  out.sort((a,b)=>a.v-b.v);
+  return out.map(x=>({h:fmt(x.v),ok:!!x.ok,why:x.why||'',ex:x.ok?'':(x.why||'')}));
+}
+
+/* ----- Ⅰ-2 탐색 ----- */
+function mkTree(n){
+  for(;;){const ch=[[]],dep=[0],order=[0];let head=0,cnt=1;
+    while(cnt<n&&head<order.length){const u=order[head++];if(dep[u]>=3)continue;
+      let k=u===0?rint(2,3):pick([0,1,1,2,2,3]);k=Math.min(k,n-cnt);
+      for(let i=0;i<k;i++){const v=cnt++;ch[u].push(v);ch[v]=[];dep[v]=dep[u]+1;order.push(v);}}
+    const md=Math.max.apply(null,dep);if(cnt===n&&md>=2)return {ch,dep,n,md};}
+}
+function dfs(t,rev){const out=[];(function go(u){out.push(u);(rev?t.ch[u].slice().reverse():t.ch[u]).forEach(go);})(0);return out;}
+function bfs(t,rev){const out=[];let q=[0];while(q.length){const u=q.shift();out.push(u);q=q.concat(rev?t.ch[u].slice().reverse():t.ch[u]);}return out;}
+function treeSVG(t,lab){
+  const x=[];let lf=0;(function place(u){if(!t.ch[u].length){x[u]=lf++;return;}t.ch[u].forEach(place);x[u]=(x[t.ch[u][0]]+x[t.ch[u][t.ch[u].length-1]])/2;})(0);
+  const W=52+(Math.max(lf,1)-1)*46,H=52+t.md*58,px=u=>26+x[u]*46,py=u=>26+t.dep[u]*58;
+  let s='<svg class="tree" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="트리 그림">';
+  for(let u=0;u<t.n;u++)t.ch[u].forEach(v=>{s+='<line x1="'+px(u)+'" y1="'+py(u)+'" x2="'+px(v)+'" y2="'+py(v)+'"/>';});
+  for(let u=0;u<t.n;u++)s+='<circle cx="'+px(u)+'" cy="'+py(u)+'" r="15"/><text x="'+px(u)+'" y="'+(py(u)+5)+'">'+lab[u]+'</text>';
+  return s+'</svg>';
+}
+const ABC='ABCDEFGHIJKL'.split('');
+function gTreeOrder(){
+  const n=rint(8,10),t=mkTree(n),lab=ABC,isD=R(3)>0,seq=a=>a.map(i=>lab[i]).join(' → '),cor=isD?dfs(t):bfs(t),cands=[];
+  if(isD){cands.push([bfs(t),'같은 레벨을 먼저 모두 방문한 너비 우선 탐색의 순서예요.'],[dfs(t,1),'오른쪽 자식부터 내려간 순서예요. 형제는 왼쪽부터 방문해요.'],[bfs(t,1),'레벨별로, 그것도 오른쪽부터 방문한 순서예요.']);}
+  else{cands.push([dfs(t),'한 갈래를 끝까지 내려간 깊이 우선 탐색의 순서예요.'],[bfs(t,1),'같은 레벨 안에서 오른쪽부터 방문한 순서예요. 형제는 왼쪽부터 방문해요.'],[dfs(t,1),'깊이 우선으로, 그것도 오른쪽부터 내려간 순서예요.']);}
+  for(let k=0;k<20;k++){const a=cor.slice(),i=rint(1,n-2),tmp=a[i];a[i]=a[i+1];a[i+1]=tmp;
+    cands.push([a,isD?'중간에 순서가 바뀐 곳이 있어요. 한 갈래를 끝까지 내려간 뒤에 되돌아와야 해요.':'중간에 순서가 바뀐 곳이 있어요. 같은 레벨은 왼쪽부터 차례로 방문해요.']);}
+  const seen=new Set([cor.join()]),opts=[{h:seq(cor),ok:true}];
+  for(const c of cands){if(opts.length>=5)break;const k=c[0].join();if(seen.has(k))continue;seen.add(k);opts.push({h:seq(c[0]),ok:false,why:c[1],ex:c[1]});}
+  return mkQ({cid:'123a',fmt:'계산',stem:'그림의 트리를 루트 노드 A에서 시작하여 '+(isD?'깊이 우선 탐색':'너비 우선 탐색')+'으로 탐색할 때, 노드를 방문하는 순서로 옳은 것은? (단, 형제 노드는 왼쪽부터 방문한다.)',
+    fig:treeSVG(t,lab),opts,sol:(isD?'깊이 우선 탐색은 한 갈래를 끝까지 내려간 뒤 되돌아와 다음 갈래로 갑니다.':'너비 우선 탐색은 같은 레벨의 노드를 왼쪽부터 모두 방문한 뒤 다음 레벨로 내려갑니다.')+' 방문 순서는 '+seq(cor)+'입니다.'});
+}
+function gTreePos(){
+  for(;;){const n=rint(8,10),t=mkTree(n),d=dfs(t),b=bfs(t),c=[];
+    for(let u=2;u<n;u++)if(d.indexOf(u)!==b.indexOf(u)&&d.indexOf(u)>=2)c.push(u);
+    if(!c.length)continue;const u=pick(c),pos=d.indexOf(u)+1;
+    return mkQ({cid:'123a',fmt:'계산',fixed:true,stem:'그림의 트리를 루트 노드 A에서 시작하여 깊이 우선 탐색으로 탐색할 때, 노드 '+ABC[u]+'는 몇 번째로 방문되는가? (단, 루트 노드를 첫 번째로 세고, 형제 노드는 왼쪽부터 방문한다.)',
+      fig:treeSVG(t,ABC),opts:numOpts(pos,[[b.indexOf(u)+1,'너비 우선 탐색으로 방문할 때의 순서예요.'],[dfs(t,1).indexOf(u)+1,'오른쪽 자식부터 내려갈 때의 순서예요.'],[pos-1,'루트 노드 A를 첫 번째로 세어야 해요.']],{min:2,max:n,fmt:v=>v+'번째',defWhy:'한 갈래를 끝까지 내려간 뒤 되돌아오는 순서를 다시 따라가 보세요.'}),
+      sol:'깊이 우선 탐색의 방문 순서는 '+d.map(i=>ABC[i]).join(' → ')+'입니다. '+ABC[u]+'는 '+pos+'번째입니다.'});}
+}
+function pickNums(){
+  for(;;){const A=[0,1,2].map(()=>({g:rint(1,7),h:rint(1,8)}));const um=a=>{const m=Math.min.apply(null,a);return a.filter(v=>v===m).length===1?a.indexOf(m):-1;};
+    const ih=um(A.map(x=>x.h)),jf=um(A.map(x=>x.g+x.h)),ig=um(A.map(x=>x.g));
+    if(ih<0||jf<0||ig<0||ih===jf)continue;return {A,ih,jf,ig};}
+}
+const pickLead='시작 노드 S를 확장하였더니 열린 목록에 노드 A, B, C가 들어 있다. 표에서 g(n)은 S에서 그 노드까지 오는 데 든 실제 비용이고, h(n)은 그 노드에서 목표 노드까지 남은 거리의 어림값이다. ';
+const pickFig=A=>tbl(['노드','g(n)','h(n)'],A.map((x,i)=>[ABC[i],x.g,x.h]));
+const pickSol=(d)=>'f(n) = g(n) + h(n)을 구하면 '+d.A.map((x,i)=>ABC[i]+'는 '+x.g+' + '+x.h+' = '+(x.g+x.h)).join(', ')+'입니다. 최상 우선 탐색은 h(n)이 가장 작은 '+ABC[d.ih]+'를, A* 탐색은 f(n)이 가장 작은 '+ABC[d.jf]+'를 고릅니다.';
+function gPickPair(){
+  const d=pickNums(),cor=[d.ih,d.jf],key=p=>p.join(),pri=[[d.jf,d.jf],[d.ih,d.ih],[d.jf,d.ih],[d.ig,d.jf],[d.ih,d.ig],[d.ig,d.ih],[d.jf,d.ig],[d.ig,d.ig]];
+  const seen=new Set([key(cor)]),ch=[cor],every=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)every.push([a,b]);
+  for(const p of pri.concat(shuf(every))){if(ch.length>=5)break;if(seen.has(key(p)))continue;seen.add(key(p));ch.push(p);}
+  ch.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const why=p=>(p[0]!==d.ih?'최상 우선 탐색은 h(n)이 가장 작은 '+ABC[d.ih]+'를 골라요. ':'')+(p[1]!==d.jf?'A* 탐색은 g(n) + h(n)이 가장 작은 '+ABC[d.jf]+'를 골라요.':'');
+  return mkQ({cid:'123c',fmt:'계산',fixed:true,stem:pickLead+'최상 우선 탐색과 A* 탐색이 다음에 확장할 노드를 순서대로 옳게 짝지은 것은?',fig:pickFig(d.A),
+    opts:ch.map(p=>({h:ABC[p[0]]+', '+ABC[p[1]],ok:key(p)===key(cor),why:key(p)===key(cor)?'':why(p)})),sol:pickSol(d)});
+}
+function gPickF(){
+  const d=pickNums(),A=d.A,f=A[d.jf].g+A[d.jf].h;
+  return mkQ({cid:'123c',fmt:'계산',fixed:true,stem:pickLead+'A* 탐색이 다음에 확장할 노드의 평가 함수 값 f(n)은?',fig:pickFig(A),
+    opts:numOpts(f,[[A[d.ih].h,'h(n)만 본 값이에요. A*는 g(n)과 h(n)을 더해요.'],[A[d.ig].g,'g(n)만 본 값이에요. A*는 g(n)과 h(n)을 더해요.'],[A[d.ih].g+A[d.ih].h,'h(n)이 가장 작은 노드의 f(n)이에요. A*는 f(n)이 가장 작은 노드를 골라요.'],[A[d.ig].g+A[d.ig].h,'g(n)이 가장 작은 노드의 f(n)이에요. A*는 f(n)이 가장 작은 노드를 골라요.']],{min:1,defWhy:'세 노드의 g(n) + h(n)을 구해 가장 작은 값을 찾아보세요.'}),sol:pickSol(d)+' 그 값은 '+f+'입니다.'});
+}
+function mapNums(){
+  for(;;){const c={sa:rint(2,5),sb:rint(2,5),ac:rint(2,5),bc:rint(1,4),bd:rint(2,5),cg:rint(2,5),dg:rint(1,4)};
+    const ps=[c.sa+c.ac+c.cg,c.sb+c.bc+c.cg,c.sb+c.bd+c.dg],m=Math.min.apply(null,ps);
+    if(new Set(ps).size<3)continue;
+    const d={G:0,C:c.cg,D:c.dg,A:c.ac+c.cg,B:Math.min(c.bc+c.cg,c.bd+c.dg),S:m},h={G:0};
+    ['S','A','B','C','D'].forEach(k=>{h[k]=Math.max(1,d[k]-rint(0,2));});
+    const fA=c.sa+h.A,fB=c.sb+h.B;if(fA===fB)continue;
+    return {c,ps,m,h,fA,fB};}
+}
+const MAPP=['S → A → C → G','S → B → C → G','S → B → D → G'];
+function mapSVG(d){
+  const P={S:[30,104],A:[132,40],B:[132,168],C:[240,74],D:[240,176],G:[340,120]},E=[['S','A','sa'],['S','B','sb'],['A','C','ac'],['B','C','bc'],['B','D','bd'],['C','G','cg'],['D','G','dg']];
+  let s='<svg class="map" viewBox="0 0 372 214" width="372" height="214" role="img" aria-label="길 찾기 지도">';
+  E.forEach(e=>{const a=P[e[0]],b=P[e[1]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'"/><rect class="lb" x="'+(mx-9)+'" y="'+(my-10)+'" width="18" height="18" rx="3"/><text class="ec" x="'+mx+'" y="'+(my+4)+'">'+d.c[e[2]]+'</text>';});
+  Object.keys(P).forEach(k=>{const p=P[k],up=(k==='A'||k==='C'||k==='S'||k==='G');
+    s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="15"/><text x="'+p[0]+'" y="'+(p[1]+5)+'">'+k+'</text><text class="hv" x="'+p[0]+'" y="'+(up?p[1]-21:p[1]+32)+'">h='+d.h[k]+'</text>';});
+  return s+'</svg>';
+}
+function gMapCost(){
+  const d=mapNums(),bi=d.ps.indexOf(d.m),c=[];
+  d.ps.forEach((v,i)=>{if(i!==bi)c.push([v,MAPP[i]+' 경로의 비용이에요. 더 짧은 길이 있어요.']);});c.push([d.h.S,'h(S)는 어림값일 뿐 실제 경로의 비용이 아니에요.']);
+  return mkQ({cid:'123d',fmt:'계산',fixed:true,stem:'그림은 S에서 G까지 가는 길을 나타낸 지도이다. 선 위의 수는 구간의 비용이고, h는 각 지점에서 G까지 남은 거리의 어림값이다. A* 탐색으로 찾은 경로의 총비용은? (단, 어림값은 실제 남은 거리를 넘지 않는다.)',
+    fig:mapSVG(d),opts:numOpts(d.m,c,{min:1,defWhy:'세 경로의 비용을 각각 더해 가장 작은 값을 찾아보세요.'}),
+    sol:'어림값이 실제 남은 거리를 넘지 않으므로 A*는 최단 경로를 찾습니다. 경로별 비용은 '+d.ps.map((v,i)=>MAPP[i]+' = '+v).join(', ')+'이고, 가장 작은 '+d.m+'이 답입니다.'});
+}
+function gMapFirst(){
+  const d=mapNums(),a=d.fA<d.fB?0:1,nm=['A','B'],g=[d.c.sa,d.c.sb],h=[d.h.A,d.h.B],f=[d.fA,d.fB],key=p=>p[0]+','+p[1];
+  const cor=[a,f[a]],pri=[[1-a,f[1-a],'f(n)이 더 큰 노드예요. A*는 f(n)이 작은 쪽을 먼저 골라요.'],[a,g[a],'g(n)만 적은 값이에요. f(n) = g(n) + h(n)이에요.'],[a,h[a],'h(n)만 적은 값이에요. f(n) = g(n) + h(n)이에요.'],[1-a,g[1-a],'다른 노드의 g(n)이에요.'],[1-a,h[1-a],'다른 노드의 h(n)이에요.'],[a,f[a]+1,'g(n)과 h(n)을 다시 더해 보세요.'],[1-a,f[1-a]+1,'g(n)과 h(n)을 다시 더해 보세요.'],[a,f[a]+2,'g(n)과 h(n)을 다시 더해 보세요.'],[1-a,f[1-a]+2,'g(n)과 h(n)을 다시 더해 보세요.'],[a,f[a]+3,'g(n)과 h(n)을 다시 더해 보세요.']];
+  const seen=new Set([key(cor)]),ch=[cor];for(const p of pri){if(ch.length>=5)break;if(seen.has(key(p)))continue;seen.add(key(p));ch.push(p);}
+  ch.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
+  return mkQ({cid:'123d',fmt:'계산',fixed:true,stem:'그림은 S에서 G까지 가는 길을 나타낸 지도이다. 선 위의 수는 구간의 비용이고, h는 각 지점에서 G까지 남은 거리의 어림값이다. A* 탐색에서 S를 확장한 뒤 먼저 고르는 노드와 그 노드의 f(n) 값을 옳게 짝지은 것은?',
+    fig:mapSVG(d),opts:ch.map(p=>({h:nm[p[0]]+', '+p[1],ok:key(p)===key(cor),why:p[2]||''})),
+    sol:'f(A) = '+g[0]+' + '+h[0]+' = '+f[0]+', f(B) = '+g[1]+' + '+h[1]+' = '+f[1]+'입니다. f(n)이 더 작은 '+nm[a]+'를 먼저 고릅니다.'});
+}
+const GOAL=[1,2,3,4,5,6,7,8,0];
+function puzBoard(){
+  for(;;){const b=GOAL.slice();let z=8,prev=-1;
+    for(let i=rint(4,10);i>0;i--){const nb=[];if(z%3>0)nb.push(z-1);if(z%3<2)nb.push(z+1);if(z>2)nb.push(z-3);if(z<6)nb.push(z+3);const t=pick(nb.filter(x=>x!==prev));b[z]=b[t];b[t]=0;prev=z;z=t;}
+    const h=b.filter((v,i)=>v!==0&&v!==GOAL[i]).length;if(h>=2&&h<=6)return {b,h,blank:b[8]!==0?1:0};}
+}
+const puzT=(b,cap)=>'<figure class="pz"><table>'+[0,1,2].map(r=>'<tr>'+[0,1,2].map(c=>{const v=b[r*3+c];return v?'<td>'+v+'</td>':'<td class="e"></td>';}).join('')+'</tr>').join('')+'</table><figcaption>'+cap+'</figcaption></figure>';
+const puzFig=d=>'<div class="pzw">'+puzT(d.b,'현재 상태')+puzT(GOAL,'목표 상태')+'</div>';
+function gPuzH(){
+  const d=puzBoard();
+  return mkQ({cid:'123e',fmt:'계산',fixed:true,stem:'8-퍼즐에서 h(n)을 「제자리에 없는 타일의 수」로 정하였다. 그림의 현재 상태에서 h(n)의 값은?',fig:puzFig(d),
+    opts:numOpts(d.h,[[d.h+d.blank,'빈칸까지 센 값이에요. 빈칸은 타일이 아니므로 세지 않아요.'],[8-d.h,'제자리에 있는 타일의 수예요.']],{min:0,max:9,defWhy:'타일을 하나씩 목표 상태와 견주어 다시 세어 보세요.'}),
+    sol:'목표 상태와 자리가 다른 타일을 세면 '+d.h+'개입니다('+d.b.filter((v,i)=>v&&v!==GOAL[i]).join(', ')+'). 빈칸은 세지 않습니다.'});
+}
+function gPuzF(){
+  const d=puzBoard(),g=rint(1,5);
+  return mkQ({cid:'123e',fmt:'계산',fixed:true,stem:'8-퍼즐을 A* 탐색으로 풀고 있다. h(n)은 「제자리에 없는 타일의 수」이고, 그림의 현재 상태는 처음 상태에서 타일을 '+g+'번 옮긴 것이다. 현재 상태의 f(n) 값은?',fig:puzFig(d),
+    opts:numOpts(g+d.h,[[d.h,'h(n)만 구한 값이에요. 지금까지 옮긴 횟수 g(n)을 더해야 해요.'],[g+8-d.h,'제자리에 있는 타일의 수를 더한 값이에요.'],[g+d.h+d.blank,'빈칸까지 센 값이에요. 빈칸은 세지 않아요.'],[g,'g(n)만 적은 값이에요.']],{min:1,defWhy:'g(n)과 h(n)을 각각 구해 더해 보세요.'}),
+    sol:'g(n) = '+g+'이고, 제자리에 없는 타일이 '+d.h+'개이므로 h(n) = '+d.h+'입니다. f(n) = '+g+' + '+d.h+' = '+(g+d.h)+'입니다.'});
+}
+function gHanoi(){
+  const n=rint(3,6),mv=Math.pow(2,n)-1,sp=Math.pow(3,n),isM=R(2)===0;
+  const c=isM?[[sp,'3ⁿ은 상태 공간의 크기예요.'],[mv+1,'2ⁿ에서 1을 빼야 해요.'],[2*n-1,'2ⁿ−1이지 2n−1이 아니에요.'],[n*n,'최소 이동 횟수는 2ⁿ−1번이에요.']]:[[mv,'2ⁿ−1은 최소 이동 횟수예요.'],[mv+1,'원판마다 기둥이 세 가지이므로 3ⁿ이에요.'],[3*n,'3ⁿ이지 3n이 아니에요.'],[sp-1,'1을 빼지 않아요.']];
+  return mkQ({cid:'121e',fmt:'계산',fixed:true,stem:'원판이 '+n+'개인 하노이의 탑 문제에서 '+(isM?'모든 원판을 다른 기둥으로 옮기는 데 필요한 최소 이동 횟수는?':'상태를 「원판마다 놓인 기둥의 조합」으로 잡을 때 상태 공간의 크기는?'),
+    opts:numOpts(isM?mv:sp,c,{min:1,fmt:v=>cm(v)+(isM?'번':'가지')}),
+    sol:isM?'최소 이동 횟수는 2ⁿ−1번입니다. n = '+n+'이면 '+Math.pow(2,n)+' − 1 = '+mv+'번입니다.':'원판 하나마다 놓일 수 있는 기둥이 세 가지이므로 3ⁿ가지입니다. n = '+n+'이면 '+cm(sp)+'가지입니다.'});
+}
+/* ----- Ⅰ-2 추론 ----- */
+const RULES=[
+ {lead:'스마트 온실 관리 시스템',base:['토양이 건조하다','기온이 30℃ 이상이다','습도가 높다'],rules:[[['토양이 건조하다'],'물 주기가 필요하다'],[['물 주기가 필요하다','기온이 30℃ 이상이다'],'급수량을 늘린다'],[['급수량을 늘린다'],'물탱크 점검 알림을 보낸다'],[['습도가 높다'],'환기 팬을 켠다'],[['환기 팬을 켠다','기온이 30℃ 이상이다'],'차광막을 내린다']]},
+ {lead:'도서관 관리 시스템',base:['반납일이 지났다','예약자가 있다','책이 훼손되었다'],rules:[[['반납일이 지났다'],'연체 알림을 보낸다'],[['연체 알림을 보낸다','예약자가 있다'],'반납 독촉 전화를 건다'],[['반납 독촉 전화를 건다'],'대출 정지 대상에 올린다'],[['책이 훼손되었다'],'수선 목록에 올린다'],[['수선 목록에 올린다','예약자가 있다'],'예약자에게 지연 안내를 보낸다']]},
+ {lead:'교실 조명 관리 시스템',base:['교실에 사람이 있다','바깥이 어둡다','빔 프로젝터가 켜져 있다'],rules:[[['교실에 사람이 있다','바깥이 어둡다'],'전등을 켠다'],[['전등을 켠다','빔 프로젝터가 켜져 있다'],'앞쪽 전등을 끈다'],[['앞쪽 전등을 끈다'],'칠판 조명을 끈다'],[['빔 프로젝터가 켜져 있다'],'스크린을 내린다'],[['스크린을 내린다'],'스피커 전원을 켠다']]},
+ {lead:'급식실 관리 시스템',base:['식수 인원이 늘었다','냉장고 온도가 높다','재고가 부족하다'],rules:[[['식수 인원이 늘었다'],'조리량을 늘린다'],[['조리량을 늘린다','재고가 부족하다'],'추가 발주를 넣는다'],[['추가 발주를 넣는다'],'영양 교사에게 알린다'],[['냉장고 온도가 높다'],'점검 요청을 보낸다'],[['점검 요청을 보낸다','재고가 부족하다'],'식단을 변경한다']]},
+ {lead:'자전거 대여소 관리 시스템',base:['비가 온다','대여할 수 있는 자전거가 없다','주말이다'],rules:[[['비가 온다'],'우비 안내를 띄운다'],[['대여할 수 있는 자전거가 없다'],'인근 대여소를 안내한다'],[['인근 대여소를 안내한다','주말이다'],'추가 배치를 요청한다'],[['추가 배치를 요청한다'],'관리자에게 알린다'],[['우비 안내를 띄운다','주말이다'],'안전 문자를 보낸다']]}];
+function chain(facts,rules){const have=new Map();facts.forEach(f=>have.set(f,-1));let ch=true;
+  while(ch){ch=false;rules.forEach((r,i)=>{if(!have.has(r[1])&&r[0].every(c=>have.has(c))){have.set(r[1],i);ch=true;}});}return have;}
+function gRules(){
+  for(;;){const sc=pick(RULES),facts=sample(sc.base,pick([1,2,2])),have=chain(facts,sc.rules);
+    const con=sc.rules.map(r=>r[1]),yes=con.filter(c=>have.has(c)),no=con.filter(c=>!have.has(c));
+    if(!yes.length||!no.length)continue;const k=pick([1,2].filter(n=>n<=yes.length&&3-n<=no.length));if(!k)continue;
+    const items=shuf(sample(yes,k).map(c=>({s:c+'.',t:true,w:'규칙 '+(have.get(c)+1)+'의 조건이 모두 채워져 얻을 수 있어요.'})).concat(sample(no,3-k).map(c=>{const i=sc.rules.findIndex(r=>r[1]===c),miss=sc.rules[i][0].filter(x=>!have.has(x));
+      return {s:c+'.',t:false,w:'「'+miss[0]+'」가 사실로 주어지지도 추론되지도 않아 규칙 '+(i+1)+'의 조건이 채워지지 않아요.'};})));
+    return boxQ({cid:'124d',fmt:'계산',stem:'다음은 '+sc.lead+'의 사실과 규칙이다. 추론으로 새로 얻을 수 있는 사실만을 〈보기〉에서 있는 대로 고른 것은?',
+      fig:'<div class="kb"><p><b>사실</b> '+facts.map(f=>f+'.').join(' ')+'</p>'+sc.rules.map((r,i)=>'<p><b>규칙 '+(i+1)+'</b> IF '+r[0].join(' AND ')+' THEN '+r[1]+'</p>').join('')+'</div>',
+      posWord:'얻을 수 있는 사실',negWord:'얻을 수 없는 사실',posMark:'얻을 수 있음',negMark:'얻을 수 없음'},items);}
+}
+/* ----- Ⅱ-1 평가 ----- */
+function confNums(){
+  for(let t=0;t<40000;t++){const N=pick([100,200]),TP=rint(10,Math.floor(N*0.6)),FP=rint(2,Math.floor(N*0.25)),FN=rint(2,Math.floor(N*0.25)),TN=N-TP-FP-FN;
+    if(TN<8)continue;const cl=(a,b)=>(a*100)%b===0;
+    if(!cl(TP,TP+FP)||!cl(TP,TP+FN)||!cl(TP+TN,N))continue;
+    const p=TP/(TP+FP),r=TP/(TP+FN),a=(TP+TN)/N,s=TN/(TN+FP);
+    if(p===r||p===a||r===a)continue;
+    return {N,TP,FP,FN,TN,p,r,a,s,sc:cl(TN,TN+FP)&&s!==p&&s!==r&&s!==a};}
+  return {N:100,TP:45,FP:5,FN:15,TN:35,p:0.9,r:0.75,a:0.8,s:0.875,sc:false};
+}
+const CONFS=[{lead:'표는 스팸 메시지를 가려내는 분류 모델을 메시지 {N}통으로 평가한 혼동 행렬이다. (양성: 스팸, 음성: 정상)'},{lead:'표는 불량품을 찾아내는 분류 모델을 제품 {N}개로 평가한 혼동 행렬이다. (양성: 불량, 음성: 정상)'},{lead:'표는 산불 여부를 가려내는 분류 모델을 위성 사진 {N}장으로 평가한 혼동 행렬이다. (양성: 산불, 음성: 산불 아님)'}];
+const confFig=d=>tbl(['','예측: 음성(N)','예측: 양성(P)'],[['실제: 음성(N)',d.TN,d.FP],['실제: 양성(P)',d.FN,d.TP]],'cf');
+const confSol=d=>'TP = '+d.TP+', FP = '+d.FP+', FN = '+d.FN+', TN = '+d.TN+'입니다.<br>정확도 = (TP + TN) ÷ 전체 = '+(d.TP+d.TN)+' ÷ '+d.N+' = '+fx(d.a)+'<br>정밀도 = TP ÷ (TP + FP) = '+d.TP+' ÷ '+(d.TP+d.FP)+' = '+fx(d.p)+'<br>재현율 = TP ÷ (TP + FN) = '+d.TP+' ÷ '+(d.TP+d.FN)+' = '+fx(d.r)+'<br>특이도 = TN ÷ (TN + FP) = '+d.TN+' ÷ '+(d.TN+d.FP)+' = '+fx(d.s);
+function gConfOne(){
+  const d=confNums(),M=[['정확도','는',d.a],['정밀도','는',d.p],['재현율','은',d.r]];if(d.sc)M.push(['특이도','는',d.s]);
+  const m=pick(M),c=M.filter(x=>x!==m).map(x=>[x[2],'그 값은 '+ye(x[0])+'.']);
+  c.push([d.TP/d.N,'TP를 전체 개수로 나눈 값이에요.'],[d.FP/(d.TP+d.FP),'FP의 비율이에요.']);
+  return mkQ({cid:'217c',fmt:'계산',fixed:true,stem:pick(CONFS).lead.replace('{N}',d.N)+' 이 모델의 '+m[0]+m[1]+'?',fig:confFig(d),
+    opts:numOpts(m[2],c,{min:0.01,max:1,step:0.05,fmt:fx,defWhy:'네 칸 가운데 어느 칸을 분자와 분모에 넣는지 다시 확인해 보세요.'}),sol:confSol(d)});
+}
+function gConfPair(){
+  const d=confNums(),key=p=>fx(p[0])+','+fx(p[1]),cor=[d.p,d.r];
+  const pri=[[d.r,d.p,'정밀도와 재현율을 바꿔 적었어요.'],[d.p,d.a,'뒤의 값은 정확도예요.'],[d.a,d.r,'앞의 값은 정확도예요.'],[d.p,d.s,'뒤의 값은 특이도예요.'],[d.s,d.r,'앞의 값은 특이도예요.'],[d.a,d.p,'정확도와 정밀도를 적었어요.'],[d.r,d.a,'재현율과 정확도를 적었어요.']];
+  const seen=new Set([key(cor)]),ch=[cor];for(const p of pri){if(ch.length>=5)break;if(seen.has(key(p)))continue;seen.add(key(p));ch.push(p);}
+  ch.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
+  return mkQ({cid:'217c',fmt:'계산',fixed:true,stem:pick(CONFS).lead.replace('{N}',d.N)+' 이 모델의 정밀도와 재현율을 순서대로 옳게 짝지은 것은?',fig:confFig(d),
+    opts:ch.map(p=>({h:fx(p[0])+', '+fx(p[1]),ok:key(p)===key(cor),why:p[2]||''})),sol:confSol(d)});
+}
+function gAllNeg(){
+  const N=pick([100,200,500,1000]),k=pick([1,2,5].filter(x=>x*100<=N*5)),acc=(N-k)/N;
+  const P=[[{s:'정확도는 '+fx(acc)+'이다.',t:true,w:'맞힌 것은 병이 없는 '+(N-k)+'명이므로 '+(N-k)+' ÷ '+N+' = '+fx(acc)+'이에요.'},{s:'정확도는 '+fx(k/N)+'이다.',t:false,w:'맞힌 것은 병이 없는 '+(N-k)+'명이므로 정확도는 '+fx(acc)+'이에요.'}],
+   [{s:'재현율은 0이다.',t:true,w:'실제 환자 '+k+'명 가운데 찾아낸 사람이 없어요.'},{s:'재현율은 '+fx(acc)+'이다.',t:false,w:'실제 환자 가운데 찾아낸 사람이 없으므로 재현율은 0이에요.'}],
+   [{s:'양성으로 판정한 사례가 없어 정밀도는 구할 수 없다.',t:true,w:'정밀도의 분모(TP + FP)가 0이에요.'},{s:'정밀도는 1이다.',t:false,w:'양성으로 판정한 사례가 없어 분모가 0이므로 구할 수 없어요.'}],
+   [{s:'정확도가 높으므로 환자를 잘 찾아내는 모델이다.',t:false,w:'환자를 한 명도 찾지 못했어요.'},{s:'이처럼 한쪽 갈래가 훨씬 많은 데이터에서는 정확도만으로 성능을 판단하기 어렵다.',t:true,w:'불균형 데이터에서는 많은 쪽으로만 답해도 정확도가 높게 나와요.'}]];
+  let it;do{it=sample(P,3).map(g=>pick(g));}while(!it.some(x=>x.t));
+  return boxQ({cid:'217d',fmt:'계산',stem:N+'명 가운데 '+k+'명만 걸리는 희귀병이 있다. 어떤 모델이 검사받은 '+N+'명 모두를 「병이 아니다」라고 판정하였다. 이 모델에 대한 설명으로 옳은 것만을 〈보기〉에서 있는 대로 고른 것은? (단, 병에 걸린 경우를 양성으로 본다.)'},shuf(it));
+}
+function gFit(){
+  const mk={'과대적합':()=>{const tr=rint(95,99),te=rint(55,72);return [tr,te];},'과소적합':()=>{const tr=rint(50,62);return [tr,tr-rint(0,4)];},'일반화가 잘된 상태':()=>{const tr=rint(88,94);return [tr,tr-rint(1,3)];}};
+  const cats=Object.keys(mk);let ty;do{ty=[pick(cats),pick(cats),pick(cats)];}while(new Set(ty).size<2);
+  const v=ty.map(t=>mk[t]());
+  const whyAt=i=>ty[i]==='과대적합'?GA[i]+'는 훈련 성적은 높은데 새 데이터 성적이 크게 떨어지므로 과대적합이에요.':ty[i]==='과소적합'?GA[i]+'는 훈련 성적부터 낮으므로 과소적합이에요.':GA[i]+'는 훈련 성적과 새 데이터 성적이 모두 높으므로 일반화가 잘된 상태예요.';
+  return matchQ({cid:'217a',fmt:'계산',stem:'표는 세 분류 모델 (가)~(다)의 정확도이다. 각 모델의 상태를 옳게 짝지은 것은?',
+    fig:tbl(['모델','훈련 데이터','새 데이터'],v.map((x,i)=>[GA[i],'0.'+x[0],'0.'+x[1]])),sol:[0,1,2].map(whyAt).join('<br>')},ty,cats,{whyAt});
+}
+function gSplit(){
+  const N=pick([50,80,100,150,200,300,500]),r=pick([[7,3],[8,2]]),te=N*r[1]/10,tr=N-te,askT=R(2)===0,o=r[0]===7?N*0.2:N*0.3;
+  return mkQ({cid:'217g',fmt:'계산',fixed:true,stem:'데이터 '+N+'개를 훈련 데이터와 테스트 데이터로 '+r[0]+' : '+r[1]+'의 비율로 나누려고 한다. '+(askT?'테스트':'훈련')+' 데이터의 개수는?',
+    opts:numOpts(askT?te:tr,[[askT?tr:te,(askT?'훈련':'테스트')+' 데이터의 개수예요.'],[askT?o:N-o,'비율을 '+(r[0]===7?'8 : 2':'7 : 3')+'로 계산한 값이에요.'],[N/2,'절반으로 나눈 값이에요.']],{min:1,max:N-1,step:5,fmt:v=>v+'개',defWhy:'전체 개수에 비율을 곱해 보세요.'}),
+    sol:'테스트 데이터는 '+N+' × 0.'+r[1]+' = '+te+'개, 훈련 데이터는 '+N+' × 0.'+r[0]+' = '+tr+'개입니다.'});
+}
+/* ----- Ⅱ-1 전처리·알고리즘 ----- */
+function gNorm(){
+  const C=[['통학 거리','m',[0],[2000,4000,5000],100],['하루 걸음 수','보',[0,2000],[10000,12000],500],['시험 점수','점',[0,20,40],[100],5],['공부 시간','시간',[0],[5,8,10],0.5]];
+  for(;;){const c=pick(C),mn=pick(c[2]),mx=pick(c[3]),k=rint(1,Math.round((mx-mn)/c[4])-1),x=mn+k*c[4],v=(x-mn)/(mx-mn);
+    if(Math.round(v*100)!==+(v*100).toFixed(6)||v===0.5)continue;
+    return mkQ({cid:'215d',fmt:'계산',fixed:true,stem:'「'+c[0]+'」 속성의 학습 데이터는 최솟값이 '+cm(mn)+c[1]+', 최댓값이 '+cm(mx)+c[1]+'이다. '+c[0]+jo(c[0],'이','가')+' '+cm(x)+c[1]+'인 데이터의 이 속성을 최소-최대 정규화한 값은?',
+      opts:numOpts(v,[[+(x/mx).toFixed(2),'원래 값을 최댓값으로만 나눈 값이에요.'],[+((mx-x)/(mx-mn)).toFixed(2),'분자를 (최댓값 − 원래 값)으로 잡은 값이에요.'],[+((x-mn)/mx).toFixed(2),'분모를 최댓값으로 잡은 값이에요. 분모는 (최댓값 − 최솟값)이에요.'],[+(x/(mx-mn)).toFixed(2),'분자에서 최솟값을 빼지 않은 값이에요.']],{min:0.01,max:1.5,step:0.05,fmt:fx,defWhy:'(원래 값 − 최솟값) ÷ (최댓값 − 최솟값)으로 다시 계산해 보세요.'}),
+      sol:'정규화 값 = (원래 값 − 최솟값) ÷ (최댓값 − 최솟값) = ('+cm(x)+' − '+cm(mn)+') ÷ ('+cm(mx)+' − '+cm(mn)+') = '+fx(v)+'입니다.'});}
+}
+const LIN=[{xn:'최고 기온',xu:'℃',yn:'자전거 대여 건수',yu:'건',w:[15,22],b:[-40,-10],x:[14,30],src:'어느 자전거 대여소의 기록'},
+ {xn:'공부 시간',xu:'시간',yn:'시험 점수',yu:'점',w:[5,9],b:[20,45],x:[2,7],src:'어느 반 학생들의 기록'},
+ {xn:'운동 시간',xu:'분',yn:'소모 열량',yu:'kcal',w:[6,10],b:[10,40],x:[20,60],src:'어느 체육관 회원들의 기록'}];
+function linNums(){const c=pick(LIN),w=rint(c.w[0],c.w[1]),b=rint(c.b[0],c.b[1]),x=rint(c.x[0],c.x[1]),bs=(b<0?' − '+(-b):' + '+b);
+  return {c,w,b,x,y:w*x+b,bs,lead:c.src+'으로 학습한 선형 회귀 모델이 「'+c.yn+' = '+w+' × '+c.xn+bs+'」이다. '};}
+function gLinPred(){
+  const d=linNums(),c=d.c;
+  return mkQ({cid:'216b',fmt:'계산',fixed:true,stem:d.lead+c.xn+'이 '+d.x+c.xu+'일 때 이 모델이 예측하는 '+c.yn+jo(c.yn,'은','는')+'?',
+    opts:numOpts(d.y,[[d.w*d.x,'절편을 넣지 않고 계산한 값이에요.'],[d.w*d.x-d.b,'절편의 부호를 반대로 계산한 값이에요.'],[d.w+d.x+d.b,'기울기와 '+c.xn+'을 곱하지 않고 더한 값이에요.']],{min:1,step:Math.abs(d.b)>15?5:2,fmt:v=>cm(v)+c.yu,defWhy:'식에 값을 넣어 다시 계산해 보세요.'}),
+    sol:d.w+' × '+d.x+d.bs+' = '+d.y+c.yu+'입니다.'});
+}
+function gLinErr(){
+  const d=linNums(),c=d.c,e=rint(3,18),act=d.y+(R(2)?e:-e);
+  return mkQ({cid:'216b',fmt:'계산',fixed:true,stem:d.lead+c.xn+'이 '+d.x+c.xu+'일 때 실제 '+c.yn+jo(c.yn,'이','가')+' '+cm(act)+c.yu+'이었다면, 예측값과 실제값의 차이(오차의 크기)는?',
+    opts:numOpts(e,[[Math.abs(act-d.w*d.x),'절편을 넣지 않고 구한 예측값과 견준 값이에요.'],[Math.abs(d.b),'절편의 크기일 뿐이에요.']],{min:1,step:1,fmt:v=>cm(v)+c.yu,defWhy:'먼저 예측값을 구한 뒤 실제값과의 차이를 구해 보세요.'}),
+    sol:'예측값은 '+d.w+' × '+d.x+d.bs+' = '+d.y+c.yu+'입니다. 실제값 '+cm(act)+c.yu+'과의 차이는 '+e+c.yu+'입니다.'});
+}
+function gDist(){
+  const t=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17]]),sw=R(2),dx=sw?t[1]:t[0],dy=sw?t[0]:t[1],x1=rint(0,6),y1=rint(0,6);
+  return mkQ({cid:'216f',fmt:'계산',fixed:true,stem:'k-NN 알고리즘에서 두 점 사이의 거리를 구하려고 한다. 두 점 ('+x1+', '+y1+')와 ('+(x1+dx)+', '+(y1+dy)+') 사이의 거리(유클리드 거리)는?',
+    opts:numOpts(t[2],[[dx+dy,'가로 차이와 세로 차이를 그냥 더한 값이에요.'],[dx*dx+dy*dy,'제곱해서 더한 뒤 제곱근을 구하지 않은 값이에요.'],[Math.max(dx,dy),'한쪽 방향의 차이만 본 값이에요.'],[Math.abs(dx-dy),'두 차이를 뺀 값이에요.']],{min:1,defWhy:'가로 차이와 세로 차이를 각각 제곱해 더한 뒤 제곱근을 구해 보세요.'}),
+    sol:'√('+dx+'² + '+dy+'²) = √('+(dx*dx)+' + '+(dy*dy)+') = √'+(dx*dx+dy*dy)+' = '+t[2]+'입니다.'});
+}
+function gKnn(){
+  const P=pick([['사과','배'],['강아지','고양이'],['스팸','정상']]);let L,res;
+  for(;;){L=[0,1,2,3,4,5,6].map(()=>pick(P));const cnt=k=>{const a=L.slice(0,k).filter(x=>x===P[0]).length;return a>k-a?P[0]:P[1];};res=[cnt(1),cnt(3),cnt(5)];if(new Set(res).size===2)break;}
+  const ks=[1,3,5],whyAt=i=>{const k=ks[i],a=L.slice(0,k).filter(x=>x===P[0]).length;return 'k = '+k+'이면 가까운 '+k+'개 가운데 '+P[0]+' '+a+'개, '+P[1]+' '+(k-a)+'개이므로 '+ye(res[i])+'.';};
+  return matchQ({cid:'216f',fmt:'계산',stem:'표는 새 데이터와 가까운 순서대로 학습 데이터 7개의 레이블을 적은 것이다. k-NN 알고리즘으로 새 데이터를 분류할 때, k가 1, 3, 5인 경우의 결과를 옳게 짝지은 것은?',
+    fig:tbl(['가까운 순서'].concat([1,2,3,4,5,6,7]),[['레이블'].concat(L)],'wide'),sol:[0,1,2].map(whyAt).join('<br>')},res,P,{labs:['k = 1:','k = 3:','k = 5:'],whyAt});
+}
+function gLogit(){
+  const S=pick([['메일','스팸일 확률','스팸으로'],['제품','불량일 확률','불량으로'],['지원서','합격할 확률','합격으로']]);let pr,n;
+  do{pr=[0,1,2,3,4].map(()=>rint(4,96)/100).map(v=>v===0.5?0.51:v);n=pr.filter(v=>v>0.5).length;}while(n<1||n>4||new Set(pr).size<5);
+  return mkQ({cid:'216g',fmt:'계산',fixed:true,stem:'표는 로지스틱 회귀 모델이 '+S[0]+' 다섯 개에 대해 계산한 '+S[1]+'이다. 임곗값이 0.5일 때 '+S[2]+' 분류되는 '+S[0]+'의 개수는?',
+    fig:tbl([S[0]].concat(['A','B','C','D','E']),[[S[1]].concat(pr.map(v=>v.toFixed(2)))],'wide'),
+    opts:numOpts(n,[],{min:0,max:5,fmt:v=>v+'개',defWhy:'확률이 임곗값 0.5보다 큰 것만 세어 보세요.'}),
+    sol:'확률이 0.5보다 큰 것을 세면 '+n+'개입니다('+['A','B','C','D','E'].filter((_,i)=>pr[i]>0.5).join(', ')+').'});
+}
+const DTS=[{q:'날개가 있는가?',y:['날개가 있다',{q:'날 수 있는가?',y:['날 수 있다','매'],n:['날지 못한다','펭귄']}],n:['날개가 없다',{q:'지느러미가 있는가?',y:['지느러미가 있다','돌고래'],n:['지느러미가 없다','곰']}]},
+ {q:'껍질이 노란색인가?',y:['껍질이 노랗다',{q:'모양이 길쭉한가?',y:['길쭉하다','바나나'],n:['길쭉하지 않다','레몬']}],n:['껍질이 노랗지 않다',{q:'씨가 겉에 있는가?',y:['씨가 겉에 있다','딸기'],n:['씨가 겉에 없다','사과']}]},
+ {q:'줄이 있는가?',y:['줄이 있다',{q:'활로 켜는가?',y:['활로 켠다','바이올린'],n:['활로 켜지 않는다','기타']}],n:['줄이 없다',{q:'입으로 부는가?',y:['입으로 분다','플루트'],n:['입으로 불지 않는다','드럼']}]}];
+function gDtree(){
+  const T=pick(DTS),leaves=[];['y','n'].forEach(a=>['y','n'].forEach(b=>leaves.push({d:T[a][0]+', '+T[a][1][b][0],c:T[a][1][b][1]})));
+  const sub=n=>'<div class="dq">'+n.q+'</div><div class="db"><div><em>예</em><span>'+n.y[1]+'</span></div><div><em>아니오</em><span>'+n.n[1]+'</span></div></div>';
+  const fig='<div class="dt"><div class="dq">'+T.q+'</div><div class="db"><div><em>예</em>'+sub(T.y[1])+'</div><div><em>아니오</em>'+sub(T.n[1])+'</div></div></div>';
+  const it=sample(leaves,3);
+  return matchQ({cid:'216h',fmt:'계산',stem:'그림의 의사결정트리로 (가)~(다)를 분류한 결과를 옳게 짝지은 것은?',fig,lines:it.map((x,i)=>GA[i]+' '+x.d+'.'),
+    sol:it.map((x,i)=>'<b>'+GA[i]+'</b> '+x.d+' → '+x.c).join('<br>')},it.map(x=>x.c),leaves.map(x=>x.c),{whyAt:i=>GA[i]+'는 「'+it[i].d+'」이므로 '+it[i].c+'에 이르러요.'});
+}
+/* ----- Ⅱ-2 ----- */
+function gPixels(){
+  const w=pick([50,100,200,300,400]),h=pick([50,100,200,300]),col=R(3)>0,v=w*h*(col?3:1);
+  return mkQ({cid:'222b',fmt:'계산',fixed:true,stem:'가로 '+w+'픽셀, 세로 '+h+'픽셀인 '+(col?'컬러':'흑백')+' 사진을 컴퓨터가 받아들일 때, 이 사진을 이루는 숫자의 개수는?',
+    opts:numOpts(v,[[col?w*h:w*h*3,col?'픽셀의 수예요. 컬러 사진은 픽셀마다 R, G, B 세 숫자를 가져요.':'컬러 사진일 때의 개수예요. 흑백 사진은 픽셀마다 숫자가 하나예요.'],[(w+h)*(col?3:1),'가로와 세로를 곱해야 해요.'],[w*h*2,'흑백은 픽셀마다 1개, 컬러는 3개예요.'],[w*h*255,'255는 값의 범위이지 숫자의 개수가 아니에요.']],{min:1,step:w*h/2,fmt:v=>cm(v)+'개'}),
+    sol:w+' × '+h+(col?' × 3':'')+' = '+cm(v)+'개입니다. '+(col?'컬러 사진은 픽셀마다 R, G, B 세 숫자를 가집니다.':'흑백 사진은 픽셀마다 밝기 숫자 하나를 가집니다.')});
+}
+function gPool(){
+  for(;;){const g=[];for(let i=0;i<16;i++)g.push(rint(0,9));const reg=(r,c)=>[g[r*4+c],g[r*4+c+1],g[r*4+c+4],g[r*4+c+5]];
+    const R4=[reg(0,0),reg(0,2),reg(2,0),reg(2,2)],f=fn=>R4.map(fn),mx=f(a=>Math.max.apply(null,a)),mn=f(a=>Math.min.apply(null,a)),fi=f(a=>a[0]),la=f(a=>a[3]),su=f(a=>a[0]+a[1]+a[2]+a[3]);
+    const c=[[mn,'구역마다 가장 작은 값을 남긴 결과예요.'],[fi,'구역의 왼쪽 위 값을 남긴 결과예요.'],[la,'구역의 오른쪽 아래 값을 남긴 결과예요.'],[su,'구역의 값을 모두 더한 결과예요.']];
+    if(new Set([mx].concat(c.map(x=>x[0])).map(a=>a.join())).size<5)continue;
+    const show=a=>'<span class="g2">'+a[0]+' '+a[1]+'<br>'+a[2]+' '+a[3]+'</span>';
+    return mkQ({cid:'222d',fmt:'계산',stem:'그림의 4 × 4 특징 지도를 2 × 2 구역 네 개로 나누어 최대 풀링을 하였다. 결과로 옳은 것은?',
+      fig:'<table class="tb fm">'+[0,1,2,3].map(r=>'<tr>'+[0,1,2,3].map(c2=>'<td class="'+(r%2===1&&r<3?'bb ':'')+(c2%2===1&&c2<3?'br':'')+'">'+g[r*4+c2]+'</td>').join('')+'</tr>').join('')+'</table>',
+      opts:[{h:show(mx),ok:true}].concat(c.map(x=>({h:show(x[0]),ok:false,why:x[1]+' 최대 풀링은 구역마다 가장 큰 값을 남겨요.'}))),
+      sol:'구역마다 가장 큰 값만 남깁니다. 왼쪽 위 '+mx[0]+', 오른쪽 위 '+mx[1]+', 왼쪽 아래 '+mx[2]+', 오른쪽 아래 '+mx[3]+'입니다.'});}
+}
+const LLM=[['내일 아침에는 우산을',['챙긴다','편다','산다','마신다']],['도서관에서 책을',['빌렸다','읽었다','샀다','심었다']],['주말에 친구와 영화를',['봤다','예매했다','찍었다','끓였다']],['아침마다 운동장에서 줄넘기를',['한다','배운다','산다','읽는다']]];
+function gLlm(){
+  const c=pick(LLM),p=[rint(48,66),rint(15,24),rint(5,11),rint(1,3)].map(v=>v/100),top=c[1][0];
+  const P=[[{s:'모델이 고르는 낱말은 「'+top+'」이다.',t:true,w:'확률이 가장 높은 낱말을 골라요.'},{s:'모델이 고르는 낱말은 「'+c[1][1]+'」이다.',t:false,w:'확률이 가장 높은 「'+top+'」를 골라요.'}],
+   [{s:'고른 낱말을 문장 뒤에 붙인 뒤, 그다음에 올 낱말의 확률을 다시 매긴다.',t:true,w:'이 과정을 되풀이해 긴 답을 만들어요.'},{s:'낱말 하나를 고르고 나면 나머지 문장은 확률을 따지지 않고 한꺼번에 만든다.',t:false,w:'낱말을 붙일 때마다 다음 낱말의 확률을 다시 매겨요.'}],
+   [{s:'표의 확률은 그 낱말이 사실인 정도가 아니라 앞 글 다음에 올 법한 정도를 나타낸다.',t:true,w:'모델의 기준은 참인지가 아니라 그럴듯한지예요.'},{s:'확률이 가장 높은 낱말은 사실로 확인된 내용이다.',t:false,w:'확률은 그럴듯함을 나타낼 뿐 사실 여부를 뜻하지 않아요.'}]];
+  let it;do{it=P.map(g=>pick(g));}while(!it.some(x=>x.t));
+  return boxQ({cid:'223d',fmt:'계산',stem:'표는 어떤 언어 모델이 「'+c[0]+' ____」의 빈칸에 올 낱말에 매긴 확률이다. 이에 대한 설명으로 옳은 것만을 〈보기〉에서 있는 대로 고른 것은?',
+    fig:tbl(['낱말'].concat(c[1]),[['확률'].concat(p.map(v=>v.toFixed(2)))],'wide')},shuf(it));
+}
+/* ----- Ⅲ-2 ----- */
+function gGroup(){
+  const nA=pick([800,900]),nB=1000-nA,aA=pick([97,98,99]),aB=pick([60,65,70,75,80]),cA=nA*aA/100,cB=nB*aB/100,tot=(cA+cB)/10,wr=nB-cB;
+  const P=[[{s:'전체 정확도는 '+fx(tot)+'%이다.',t:true,w:'맞힌 수는 '+cA+' + '+cB+' = '+(cA+cB)+'명이므로 '+fx(tot)+'%예요.'},{s:'전체 정확도는 '+fx((aA+aB)/2)+'%이다.',t:false,w:'두 정확도를 그냥 평균한 값이에요. 집단의 크기가 다르므로 맞힌 수를 더해 1,000으로 나누어야 하며, '+fx(tot)+'%예요.'}],
+   [{s:'집단 B에서는 '+wr+'명이 잘못 분류되었다.',t:true,w:nB+'명의 '+(100-aB)+'%예요.'},{s:'집단 B에서 잘못 분류된 사람은 집단 A에서 잘못 분류된 사람보다 적다.',t:wr<nA-cA,w:'집단 A는 '+(nA-cA)+'명, 집단 B는 '+wr+'명이 잘못 분류되었어요.'}],
+   [{s:'전체 정확도만 보면 집단 B에서 생긴 오류가 잘 드러나지 않는다.',t:true,w:'수가 적은 집단의 오류는 전체 수치에 묻혀요.'},{s:'전체 정확도가 90%를 넘으므로 두 집단에 고르게 잘 작동하는 모델이다.',t:false,w:'집단 B의 정확도는 '+aB+'%에 그쳐요. 성능이 고르지 않아요.'}]];
+  let it;do{it=P.map(g=>pick(g));}while(!it.some(x=>x.t));
+  return boxQ({cid:'322d',fmt:'계산',stem:'표는 어떤 인공지능 모델의 정확도를 집단별로 나누어 측정한 결과이다. 이에 대한 설명으로 옳은 것만을 〈보기〉에서 있는 대로 고른 것은?',
+    fig:tbl(['집단','인원','정확도'],[['A',nA+'명',aA+'%'],['B',nB+'명',aB+'%']])},shuf(it));
+}
+
+/* ---------- 출제기 등록 ---------- */
+const MK={},BYNOTE={};
+function reg(id,note,cid,kind,w,fn){if(OFFN[note])return;const m={id,note,cid,kind,w,fn};MK[id]=m;(BYNOTE[note]=BYNOTE[note]||{C:[],A:[]})[kind].push(m);}
+function initMakers(){
+  NOTES.forEach(n=>reg('S'+n.id,n.id,null,'C',5,(ctx,f)=>mkStmt(n.id,f,ctx)));
+  CASES.forEach(g=>reg(g.id,g.note,g.cid,g.kind,g.kind==='A'?2:1,()=>mkCase(g)));
+  ORDS.forEach(d=>reg(d.id,d.note,d.cid,'C',1,()=>mkOrd(d)));
+  [['hanoi','121','121e',2,gHanoi],['treeO','123','123a',3,gTreeOrder],['treeP','123','123a',2,gTreePos],['pickP','123','123c',3,gPickPair],['pickF','123','123c',2,gPickF],
+   ['mapC','123','123d',2,gMapCost],['mapF','123','123d',2,gMapFirst],['puzH','123','123e',2,gPuzH],['puzF','123','123e',2,gPuzF],['rules','124','124d',4,gRules],
+   ['norm','215','215d',3,gNorm],['linP','216','216b',2,gLinPred],['linE','216','216b',2,gLinErr],['dist','216','216f',2,gDist],['knn','216','216f',2,gKnn],['logit','216','216g',2,gLogit],['dtree','216','216h',2,gDtree],
+   ['confO','217','217c',3,gConfOne],['confP','217','217c',3,gConfPair],['allneg','217','217d',2,gAllNeg],['fit','217','217a',2,gFit],['split','217','217g',1,gSplit],
+   ['pix','222','222b',3,gPixels],['pool','222','222d',3,gPool],['llm','223','223d',3,gLlm],['group','322','322d',3,gGroup]
+  ].forEach(a=>reg(a[0],a[1],a[2],'A',a[3],a[4]));
+}
+initMakers();
+const avail=m=>!(m.cid&&CON[m.cid].ref&&!SET.ref);
+function runMaker(m,ctx,focus){const q=m.fn(ctx||{},focus);q.mk=m.id;q.note=m.note;q.kind=m.kind;if(!q.cid)q.cid=m.cid;return q;}
+function remake(mk,cid,ctx){const m=MK[mk];return runMaker(m,ctx,m.id.charAt(0)==='S'?cid:null);}
+function hasKind(note,kind){return (BYNOTE[note][kind]||[]).some(avail);}
+/* 노트와 유형을 정해 한 문제 만들기 */
+function makeQ(note,kind,ctx){
+  ctx=ctx||{};const sg=ctx.sigs||(ctx.sigs=new Set());let q;
+  for(let i=0;i<10;i++){q=makeQ0(note,kind,ctx);const s=q.stem+'|'+(q.fig||'')+'|'+q.opts.map(o=>o.h).slice().sort().join();if(!sg.has(s)){sg.add(s);break;}}
+  return q;
+}
+function makeQ0(note,kind,ctx){
+  const used=ctx.usedMk||(ctx.usedMk=new Set()),un=ctx.unres||{};
+  let list=BYNOTE[note][kind].filter(avail);if(!list.length){kind='C';list=BYNOTE[note].C.filter(avail);}
+  const hot=[];
+  list.forEach(m=>{if(m.id.charAt(0)==='S'){Object.keys(un).forEach(c=>{if(CON[c]&&CON[c].note===note&&!ctx['f'+c]&&ST.some(s=>s.c===c&&(SET.ref||!s.ref)))hot.push([m,c]);});}
+    else if(un[m.cid]&&!used.has(m.id))hot.push([m,null]);});
+  if(hot.length){const h=pick(hot);if(h[1])ctx['f'+h[1]]=1;used.add(h[0].id);return runMaker(h[0],ctx,h[1]);}
+  let c=list.filter(m=>m.id.charAt(0)==='S'||!used.has(m.id));if(!c.length)c=list;
+  let tot=0;c.forEach(m=>tot+=m.w);let r=Math.random()*tot,m=c[0];for(const x of c){r-=x.w;if(r<0){m=x;break;}}
+  used.add(m.id);return runMaker(m,ctx,null);
+}
+/* 정답 번호 고르게 맞추기 */
+function balance(qs){
+  const cnt=[0,0,0,0,0];qs.forEach(q=>{if(q.fixed)cnt[q.ans]++;});
+  shuf(qs.filter(q=>!q.fixed)).forEach(q=>{const mn=Math.min.apply(null,cnt),c=[0,1,2,3,4].filter(i=>cnt[i]===mn),p=pick(c);setPos(q,p);cnt[p]++;});
+  return qs;
+}
+const DEF_ALLOC={g11:[2,0],g12:[1,5],g21:[3,7],g31:[2,1],g32:[2,2]};
+function curAlloc(){const a={};GROUPS.forEach(g=>{const s=(SET.alloc&&SET.alloc[g.id])||DEF_ALLOC[g.id];a[g.id]=[s[0],s[1]];});return a;}
+/* 묶음 하나의 문항 자리 정하기: 노트가 고루 나오게 */
+function slotsFor(gid,c,a){
+  const notes=NOTES.filter(n=>n.g===gid).map(n=>n.id),nA=shuf(notes.filter(n=>hasKind(n,'A'))),out=[],cov={};
+  if(!nA.length){c+=a;a=0;}
+  for(let i=0;i<a;i++){const n=nA[i%nA.length];out.push({note:n,kind:'A'});cov[n]=1;}
+  let rest=shuf(notes.filter(n=>!cov[n]));
+  for(let i=0;i<c;i++){let n;if(rest.length)n=rest.shift();else n=pick(notes);out.push({note:n,kind:'C'});cov[n]=1;}
+  return out;
+}
+function buildTest(unres){
+  const al=curAlloc();
+  if(SET.vary&&!SET.alloc){const m=pick([['g12','g21'],['g21','g12'],['g32','g21'],['g21','g32'],['g32','g12'],['g12','g32'],null,null]);if(m&&al[m[0]][1]>1){al[m[0]][1]--;al[m[1]][1]++;}}
+  const ctx={unres:Object.assign({},unres||{})};let qs=[];
+  GROUPS.forEach(g=>{slotsFor(g.id,al[g.id][0],al[g.id][1]).forEach(s=>qs.push(makeQ(s.note,s.kind,ctx)));});
+  qs.sort((x,y)=>NOTE[x.note].i-NOTE[y.note].i||(x.kind<y.kind?1:-1));
+  return {qs:balance(qs),alloc:al};
+}
+/* 개념 10 연습: 시험과 같은 묶음 비율 */
+function buildC10(){
+  const ctx={},qs=[];[['g11',2],['g12',1],['g21',3],['g31',2],['g32',2]].forEach(a=>{slotsFor(a[0],a[1],0).forEach(s=>qs.push(makeQ(s.note,'C',ctx)));});
+  qs.sort((x,y)=>NOTE[x.note].i-NOTE[y.note].i);return balance(qs);
+}
+if(typeof module!=='undefined')module.exports={NOTES,NOTE,CON,ST,CASES,ORDS,MK,BYNOTE,GROUPS,makeQ,buildTest,buildC10,remake,runMaker,avail,hasKind,curAlloc,slotsFor,setSET:s=>{SET=s;}};
+
+/* ---------- 연출: 정답 행진 불길, 떨림, 종이가 타는 넘김 ---------- */
+let STK=0,BUSY=false;
+const FX={ps:[],heat:0,tgt:0,run:false,last:0,t:0,burn:null};
+const RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const fxOn=()=>SET.fx!==false&&!RM;
+function fxSprite(r,g,b){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba('+r+','+g+','+b+',1)');gr.addColorStop(.38,'rgba('+r+','+g+','+b+',.8)');gr.addColorStop(1,'rgba('+r+','+g+','+b+',0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return c;}
+function fxInit(){
+  if(FX.cv)return;
+  const gl=document.createElement('div');gl.id='glow';gl.setAttribute('aria-hidden','true');document.body.appendChild(gl);FX.gl=gl;
+  const c=document.createElement('canvas');c.id='fx';c.setAttribute('aria-hidden','true');document.body.appendChild(c);FX.cv=c;FX.g=c.getContext('2d');
+  /* 0 흰 불심, 1 주황, 2 검붉은 끝, 3 그을음 */
+  FX.sp=[fxSprite(255,240,186),fxSprite(255,104,24),fxSprite(196,18,24),fxSprite(58,50,52)];
+  fxSize();window.addEventListener('resize',fxSize);
+}
+function fxSize(){const d=1;FX.w=window.innerWidth;FX.h=window.innerHeight;FX.cv.width=Math.round(FX.w*d);FX.cv.height=Math.round(FX.h*d);FX.g.setTransform(d,0,0,d,0,0);}
+/* 불이 붙을 빈 곳: 시험지 양옆 여백과 시험지 아래 */
+function fxRegions(){
+  const s=document.querySelector('.sheet'),W=FX.w,H=FX.h,out=[];
+  if(s){const r=s.getBoundingClientRect();
+    if(r.left>22)out.push({x0:0,x1:r.left-6,top:0});
+    if(W-r.right>22)out.push({x0:r.right+6,x1:W,top:0});
+    if(H-r.bottom>26)out.push({x0:Math.max(0,r.left-6),x1:Math.min(W,r.right+6),top:r.bottom+8});}
+  if(!out.length)out.push({x0:0,x1:W,top:H-80,low:true});
+  return out;
+}
+/* 빠르고 가는 불길 */
+function fxFlame(r,boost){const h=FX.heat,b=boost||1,lo=r.low?1:0;
+  return {k:0,x:r.x0+Math.random()*(r.x1-r.x0),y:FX.h+8,vx:(Math.random()-.5)*46,vy:-(110+Math.random()*190)*(.6+h)*b*(lo?.36:1),a:0,l:.4+Math.random()*.45,
+    s:(8+Math.random()*13)*(.7+h*.6)*(lo?.7:1),z:Math.random()*6.28,c:r.top,o:lo?.4:.62};}
+/* 위로 튀어 오르는 불티 */
+function fxEmber(r){return {k:3,x:r.x0+Math.random()*(r.x1-r.x0),y:FX.h+4,vx:(Math.random()-.5)*70,vy:-(280+Math.random()*300)*(r.low?.4:1),a:0,l:.5+Math.random()*.6,s:1.5+Math.random()*1.7,z:Math.random()*6.28,c:r.top,o:.95};}
+function fxStart(){
+  if(FX.run||!fxOn())return;fxInit();
+  const t=document.documentElement.getAttribute('data-theme');FX.dark=t?t==='dark':!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  FX.run=true;FX.last=performance.now();requestAnimationFrame(fxFrame);
+}
+function fxFrame(now){
+  const dt=Math.max(0,Math.min(.05,(now-FX.last)/1000));FX.last=now;FX.t+=dt;
+  FX.heat+=(FX.tgt-FX.heat)*Math.min(1,dt*(FX.tgt<FX.heat?4:1.8));
+  const g=FX.g,W=FX.w,H=FX.h,ps=FX.ps;
+  if(FX.heat>.02&&ps.length<620&&!document.hidden){
+    const fl=.6+.8*Math.abs(Math.sin(FX.t*9.1)+Math.sin(FX.t*23.7))/2; /* 불길이 일렁이는 세기 */
+    fxRegions().forEach(r=>{const w=r.x1-r.x0;let n=FX.heat*w*(r.low?.3:.8)*fl*dt;n=Math.floor(n)+(Math.random()<n%1?1:0);for(let i=0;i<n;i++)ps.push(fxFlame(r));
+      if(Math.random()<FX.heat*w*.07*dt)ps.push(fxEmber(r));});
+  }
+  g.clearRect(0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  if(FX.burn)fxBurnEdge(dt,g);
+  const lt=FX.dark?1:1.5,op=FX.dark?'lighter':'source-over';let cur='source-over';
+  for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.a+=dt;if(p.a>=p.l){ps.splice(i,1);continue;}
+    const q=p.a/p.l,want=p.k===1?'source-over':op;if(want!==cur){g.globalCompositeOperation=want;cur=want;}
+    if(p.k===2){p.vy+=430*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const s=p.s*(1-q*.5);g.globalAlpha=1-q;g.drawImage(FX.sp[q<.4?0:1],p.x-s,p.y-s,s*2,s*2);continue;}
+    p.x+=(p.vx+Math.sin(FX.t*(p.k===3?7:4)+p.z)*(p.k===3?30:22))*dt;p.y+=p.vy*dt;
+    const fade=Math.max(0,Math.min(1,(p.y-p.c)/46));
+    if(p.k===3){g.globalAlpha=(1-q)*fade;g.drawImage(FX.sp[q<.5?0:1],p.x-p.s*1.6,p.y-p.s*1.6,p.s*3.2,p.s*3.2);continue;}
+    p.vy*=1-.5*dt;
+    const rad=p.s*(1-q*.72);
+    g.globalAlpha=Math.min(1,(1-q)*(p.k===1?p.o:p.o*lt)*fade);g.drawImage(FX.sp[p.k===1?3:(q<.16?0:q<.52?1:2)],p.x-rad,p.y-rad,rad*2,rad*2);}
+  g.globalAlpha=1;
+  if(FX.heat<.02&&FX.tgt===0&&!ps.length&&!FX.burn){g.clearRect(0,0,W,H);FX.heat=0;FX.run=false;return;}
+  requestAnimationFrame(fxFrame);
+}
+/* 연속 정답 수에 따라 불의 세기, 맥박 빠르기, 떨림 단계를 정한다 */
+function fxHeat(){
+  const s=(V.name==='run'||V.name==='sum')?STK:0,on=fxOn();
+  FX.tgt=(!on||s<2)?0:Math.min(1,.22+(s-2)*.11);
+  document.body.setAttribute('data-heat',!on||s<2?'0':s>=10?'3':s>=5?'2':'1');
+  if(FX.tgt>0)fxInit();
+  if(FX.gl){FX.gl.style.opacity=FX.tgt.toFixed(2);FX.gl.style.setProperty('--beat',(1.15-FX.tgt*.72).toFixed(2)+'s');}
+  if(FX.stampEnd&&!document.querySelector('.stk:not(.stamp)'))FX.stampEnd(); /* 표시 자리가 사라진 화면에서는 도장도 거둔다 */
+  if(FX.tgt>0||FX.ps.length)fxStart();
+}
+function fxBurst(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=90+Math.random()*230;FX.ps.push({k:2,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-70,a:0,l:.45+Math.random()*.45,s:3+Math.random()*4});}}
+function quake(amp){
+  const el=document.getElementById('app');if(!el||!el.animate)return;const k=(x,y)=>({transform:'translate('+(x*amp).toFixed(1)+'px,'+(y*amp).toFixed(1)+'px)'});
+  el.animate([k(0,0),k(-1,.6),k(1,-.5),k(-.75,-.35),k(.55,.4),k(-.3,.1),k(0,0)],{duration:360,easing:'linear'});
+}
+function fxFlare(){fxRegions().forEach(r=>{for(let i=0;i<(r.low?22:50);i++)FX.ps.push(fxFlame(r,1.5));for(let i=0;i<8;i++)FX.ps.push(fxEmber(r));});}
+/* 정답 행진 도장: 문제 한가운데에 쿵 찍혔다가 위쪽 표시 자리로 줄어들어 간다 */
+/* 정답 행진이 10, 20, 30…에 닿을 때 도장 위에 붙는 칭찬 */
+const PRAISE=['Unbelievable!','Perfect!','Brilliant!','Flawless!','Are You A.I.?'];
+function fxPraise(){let i;do{i=Math.floor(Math.random()*PRAISE.length);}while(i===FX.praise);FX.praise=i;return PRAISE[i];}
+function fxStamp(fast){
+  const chip=document.querySelector('.stk:not(.stamp)'),qe=document.querySelector('.q');if(!chip||!qe||!chip.animate)return false;
+  if(FX.stampEnd)FX.stampEnd(true); /* 앞 도장이 아직 돌아가는 중이면 바로 치우고 새로 찍는다 */
+  const c=chip.getBoundingClientRect(),q=qe.getBoundingClientRect(),H=FX.h;
+  const S=Math.min(4.8,Math.min(FX.w*.8,620)/c.width),praise=STK>=10&&STK%10===0?fxPraise():'';
+  /* 위에 칭찬, 아래에 초고속이 붙으면 그만큼 자리를 더 잡는다 */
+  const up=c.height*S*(praise?1.75:.6)+70,dn=c.height*S*(fast?1.55:.6)+24;
+  const cx=q.left+q.width/2,cy=Math.max(up,Math.min(H-dn,(Math.max(q.top,56)+Math.min(q.bottom,H))/2+(praise?c.height*S*.45:0)-(fast?c.height*S*.4:0)));
+  const st=document.createElement('div');st.className=chip.className.replace(/\b(pop|wait)\b/g,'')+' stamp';st.textContent=chip.textContent;
+  const subs=[];[[praise,'praise','rotate(2.5deg)'],[fast?'초고속!':'','fast','rotate(-3deg) skewX(-9deg)']].forEach(a=>{if(!a[0])return;
+    const e=document.createElement('span');e.className='sub '+a[1];e.textContent=a[0];st.appendChild(e);subs.push([e,'translateX(-50%) '+a[2]+' ']);});
+  st.style.left=c.left+'px';st.style.top=c.top+'px';document.body.appendChild(st);
+  /* 덧붙는 말이 있으면 읽을 틈을 주려고 가운데에 조금 더 머문다 */
+  const D=1050+(praise?560:fast?340:0),hold=D-420,o=ms=>+(ms/D).toFixed(4);FX.hold=hold;
+  const T='translate('+(cx-(c.left+c.width/2)).toFixed(1)+'px,'+(cy-(c.top+c.height/2)).toFixed(1)+'px) ';
+  FX.stamping=true;chip.classList.add('wait');
+  const an=st.animate([
+    {transform:T+'scale('+(S*2.2).toFixed(2)+') rotate(-15deg)',opacity:0,offset:0,easing:'cubic-bezier(.7,0,.95,.5)'},
+    {transform:T+'scale('+S.toFixed(2)+') rotate(-7deg)',opacity:1,offset:o(158)},
+    {transform:T+'scale('+(S*1.08).toFixed(2)+') rotate(-7deg)',opacity:1,offset:o(220)},
+    {transform:T+'scale('+S.toFixed(2)+') rotate(-7deg)',opacity:1,offset:o(294)},
+    {transform:T+'scale('+S.toFixed(2)+') rotate(-7deg)',opacity:1,offset:o(hold),easing:'cubic-bezier(.6,0,.2,1)'},
+    {transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1,offset:1}],{duration:D,fill:'forwards'});
+  /* 덧붙는 말은 도장보다 한 박자 늦게 하나씩 찍히고, 도장이 줄어들기 시작하면 먼저 사라진다 */
+  subs.forEach((a,i)=>{const t=300+i*150,X=a[1];a[0].animate([
+    {transform:X+'scale(2.6)',opacity:0,offset:0},
+    {transform:X+'scale(2.6)',opacity:0,offset:o(t-100),easing:'cubic-bezier(.7,0,.95,.5)'},
+    {transform:X+'scale(1)',opacity:1,offset:o(t)},
+    {transform:X+'scale(1.14)',opacity:1,offset:o(t+60)},
+    {transform:X+'scale(1)',opacity:1,offset:o(t+130)},
+    {transform:X+'scale(1)',opacity:1,offset:o(hold-40)},
+    {transform:X+'scale(.5)',opacity:0,offset:o(hold+130)},
+    {transform:X+'scale(.5)',opacity:0,offset:1}],{duration:D,fill:'both'});});
+  setTimeout(()=>{quake(Math.min(10,3+STK*.6));fxBurst(cx,cy,Math.min(64,20+STK*4));if(STK>=5&&STK%5===0)fxFlare();fxStart();},160);
+  let fin=false;
+  const done=quiet=>{if(fin)return;fin=true;st.remove();if(FX.stampEnd===done)FX.stampEnd=null;if(quiet===true)return;
+    FX.stamping=false;document.querySelectorAll('.stk.wait').forEach(e=>{e.classList.remove('wait');e.classList.add('pop');});};
+  FX.stampEnd=done;an.onfinish=()=>done();an.oncancel=()=>done();return true;
+}
+function fxAnswer(ok,prev,fast){
+  if(!fxOn())return;fxInit();fxHeat();
+  if(ok){const el=document.querySelector('.q .qno');if(el){const b=el.getBoundingClientRect();fxBurst(b.left+b.width/2-4,b.top+b.height/2,12);}
+    if(STK>=2)fxStamp(fast);}
+  else{quake(8); /* 빨간 펜이 그어지는 순간 화면이 흔들린다 */
+    if(prev>=2)FX.ps.forEach(p=>{if(p.k===0||p.k===3){p.k=1;p.o=.3;p.vy*=.4;p.s=Math.max(p.s,9);p.l=p.a+.6+Math.random()*.8;}});} /* 불은 그을음으로 꺼진다 */
+  fxStart();
+}
+/* 옆으로 넘기기: 틀린 문제와 시험에서 쓴다 */
+function swap(fn,dir){
+  const s=document.querySelector('.sheet');if(!s||!fxOn()){fn();return;}
+  BUSY=true;s.classList.add(dir<0?'out-r':'out-l');
+  setTimeout(()=>{BUSY=false;fn();const n=document.querySelector('.sheet');if(n)n.classList.add(dir<0?'in-l':'in-r');},160);
+}
+/* 정답 행진 중에 넘길 때: 다음 문제를 밑에 먼저 그려 두고, 옛 시험지가 아래부터 타 올라가 사라진다.
+   옛 시험지는 화면에 고정한 덮개에 옮겨 담고 위치 이동만으로 걷어 내므로 다시 그리는 일이 없다. */
+const MASKOK=!!(window.CSS&&CSS.supports&&(CSS.supports('mask-image','linear-gradient(#000,#000)')||CSS.supports('-webkit-mask-image','linear-gradient(#000,#000)')));
+function burn(fn){
+  const s=document.querySelector('.sheet');
+  if(!s||!fxOn()||!MASKOK){swap(fn,1);return;}
+  fxInit();
+  const r=s.getBoundingClientRect(),H=FX.h,vt=Math.max(r.top,0);
+  if(Math.min(r.bottom,H)-vt<60){swap(fn,1);return;}
+  const ov=document.createElement('div'),wrap=document.createElement('div');ov.className='burnov';wrap.className='burnclip';
+  const place=top=>{wrap.style.cssText='top:'+top.toFixed(1)+'px;height:'+Math.max(0,H-top).toFixed(1)+'px';
+    ov.style.left=r.left.toFixed(1)+'px';ov.style.top=(r.top-top).toFixed(1)+'px';ov.style.width=r.width.toFixed(1)+'px';ov.style.height=(r.height+40).toFixed(1)+'px';};
+  place(vt);
+  ov.style.setProperty('--b0',Math.max(0,r.bottom-H).toFixed(1)+'px');
+  s.className='sheet';ov.appendChild(s);wrap.appendChild(ov);document.body.appendChild(wrap);
+  BUSY=true;fn();
+  /* 위쪽 막대 밑으로 들어간 부분은 가려지므로 거기까지만 태운다 */
+  const bar=document.querySelector('.bar'),top=Math.max(vt,bar?bar.getBoundingClientRect().bottom:0);
+  place(top);ov.style.setProperty('--b1',(r.bottom-top+44).toFixed(1)+'px');
+  const B={ov,left:r.left,right:r.right,top,t:0,done:false};FX.burn=B;
+  const end=()=>{if(B.done)return;B.done=true;wrap.remove();if(FX.burn===B)FX.burn=null;BUSY=false;};
+  ov.addEventListener('animationend',e=>{if(e.target===ov)end();});setTimeout(end,1500);
+  requestAnimationFrame(()=>ov.classList.add('go'));fxStart();
+}
+/* 타 들어가는 선을 따라 그을린 띠를 그리고 불, 불똥, 재를 날린다 */
+function fxBurnEdge(dt,g){
+  const B=FX.burn;if(!B||B.done)return;B.t+=dt;
+  const y=B.ov.getBoundingClientRect().bottom-34,L=B.left,w=B.right-B.left,ps=FX.ps;
+  if(y<B.top-40||y>FX.h+90)return;
+  g.save();g.beginPath();g.rect(L,B.top,w,FX.h-B.top);g.clip();
+  let gr=g.createLinearGradient(0,y-76,0,y+36);gr.addColorStop(0,'rgba(38,13,8,0)');gr.addColorStop(.55,'rgba(38,13,8,.74)');gr.addColorStop(1,'rgba(30,10,6,.9)');
+  g.fillStyle=gr;g.fillRect(L,y-76,w,112);
+  gr=g.createLinearGradient(0,y-34,0,y+70);gr.addColorStop(0,'rgba(255,104,20,0)');gr.addColorStop(.48,'rgba(255,104,20,.5)');gr.addColorStop(1,'rgba(255,104,20,0)');
+  g.fillStyle=gr;g.fillRect(L,y-34,w,104);g.restore();
+  if(ps.length>720||y<B.top-12)return;
+  let n=w*.46*dt;n=Math.floor(n)+(Math.random()<n%1?1:0);
+  for(let i=0;i<n;i++)ps.push({k:0,x:L+Math.random()*w,y:y-6+Math.random()*42,vx:(Math.random()-.5)*44,vy:-(60+Math.random()*150),a:0,l:.26+Math.random()*.3,s:10+Math.random()*13,z:Math.random()*6.28,c:-80,o:.92});
+  n=w*.07*dt;n=Math.floor(n)+(Math.random()<n%1?1:0);
+  for(let i=0;i<n;i++){const X=L+Math.random()*w,Y=y+Math.random()*30;
+    if(Math.random()<.45)ps.push({k:2,x:X,y:Y,vx:(Math.random()-.5)*200,vy:-(70+Math.random()*200),a:0,l:.4+Math.random()*.4,s:2.2+Math.random()*2.6});
+    else ps.push({k:1,x:X,y:Y,vx:(Math.random()-.5)*70,vy:-(30+Math.random()*90),a:0,l:.9+Math.random()*.8,s:3+Math.random()*5,z:Math.random()*6.28,c:-80,o:.55});}
+}
+
+/* ---------- 저장 ---------- */
+const LSK='aibasic-quiz-v1';
+function blankDB(){return {v:1,notes:{},con:{},tests:[],unres:{},best:0,set:{ref:false,vary:true,alloc:null,fx:true}};}
+let DB=blankDB(),MEM=false;
+try{const s=localStorage.getItem(LSK);if(s){const o=JSON.parse(s);DB=Object.assign(blankDB(),o);DB.set=Object.assign(blankDB().set,o.set||{});}}catch(e){MEM=true;}
+/* 범위가 바뀌기 전에 남은 기록 정리: 뺀 개념은 다음 시험 우선 출제 목록에서 지우고, 묶음 수가 달라 맞지 않는 문항 배분은 기본값으로 돌린다 */
+Object.keys(DB.unres||{}).forEach(c=>{if(!CON[c]||CON[c].off)delete DB.unres[c];});
+if(DB.set.alloc){let tot=0,c=0,bad=false;GROUPS.forEach(g=>{const a=DB.set.alloc[g.id];if(!a)bad=true;else{tot+=a[0]+a[1];c+=a[0];}});if(bad||tot!==25||c!==10||Object.keys(DB.set.alloc).length!==GROUPS.length)DB.set.alloc=null;}
+const gone=q=>!NOTE[q.note]||NOTE[q.note].off||!!(q.cid&&CON[q.cid]&&CON[q.cid].off); /* 지금은 범위에서 뺀 문항인지 */
+const tcards=t=>t.cards.filter(c=>!gone(c.q));
+SET=DB.set;
+function save(){try{localStorage.setItem(LSK,JSON.stringify(DB));}catch(e){MEM=true;}}
+function record(q,ok){const n=DB.notes[q.note]||(DB.notes[q.note]={n:0,c:0});n.n++;if(ok)n.c++;
+  const c=DB.con[q.cid]||(DB.con[q.cid]={n:0,c:0,s:0});c.n++;if(ok){c.c++;c.s++;}else c.s=0;}
+const slim=q=>({stem:q.stem,fig:q.fig,lines:q.lines,box:q.box,opts:q.opts.map(o=>({h:o.h,ok:o.ok,why:o.why,ex:o.ex})),ans:q.ans,sol:q.sol,note:q.note,cid:q.cid,kind:q.kind,fmt:q.fmt,mk:q.mk});
+
+/* ---------- 화면 조각 ---------- */
+const pc=(c,n)=>n?Math.round(c*100/n):0;
+const two=v=>(v<10?'0':'')+v;
+const fmtDate=t=>{const d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+two(d.getHours())+':'+two(d.getMinutes());};
+const fmtSec=s=>Math.floor(s/60)+'분 '+two(s%60)+'초';
+const KIND={C:'개념',A:'적용'};
+const FMT={T:'옳은 것 고르기',F:'옳지 않은 것 고르기',B:'〈보기〉 조합',M:'짝짓기·순서','사례':'사례 판단','계산':'계산·추적'};
+const MK_OK='<svg class="mk ok" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="32" rx="26" ry="22" pathLength="1"/></svg>';
+const MK_COVER='<svg class="mk ok" viewBox="0 0 150 70" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="75" cy="35" rx="69" ry="29" pathLength="1"/></svg>';
+const MK_X='<svg class="mk x" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 6 Q19 19 33 35" pathLength="1"/><path d="M34 5 Q20 18 6 34" pathLength="1"/></svg>';
+const MK_NO='<svg class="mk no" viewBox="0 0 64 64" aria-hidden="true"><path d="M58 5 Q36 27 7 59" pathLength="1"/></svg>';
+function qHTML(q,o){
+  o=o||{};const rev=!!o.show,pk=o.pick;
+  let h='<article class="q"><div class="qh"><span class="qno">'+(o.no!=null?o.no:'')+(rev?(pk===q.ans?MK_OK:MK_NO):'')+'</span><p class="stem">'+q.stem+(o.pts?' <span class="pts">['+o.pts+'점]</span>':'')+'</p></div>';
+  if(q.fig)h+='<div class="fig">'+q.fig+'</div>';
+  if(q.lines)h+='<div class="lines">'+q.lines.map(x=>'<p>'+x+'</p>').join('')+'</div>';
+  if(q.box)h+='<div class="bogi"><div class="bt">〈보 기〉</div>'+q.box.map(x=>'<p>'+x+'</p>').join('')+'</div>';
+  h+='<ol class="opts">'+q.opts.map((op,i)=>{let c='';if(rev){if(i===q.ans)c+=' right';if(i===pk)c+=' me'+(i!==q.ans?' wrong':'');}else if(i===pk)c+=' on';
+    return '<li><button class="op'+c+'" data-a="'+(o.act||'pick')+'" data-i="'+i+'"'+(rev||o.inert?' disabled':'')+'><span class="cn">'+(i+1)+(rev&&i===pk&&i!==q.ans?MK_X:'')+'</span><span class="ot">'+op.h+'</span></button></li>';}).join('')+'</ol></article>';
+  return h;
+}
+function fbHTML(q,pk){
+  const ok=pk===q.ans,c=CON[q.cid]||{},n=NOTE[q.note];
+  let h='<section class="fb '+(ok?'ok':'no')+'"><p class="vd">'+(ok?'정답입니다.':(pk==null?'답을 표기하지 않았습니다.':'오답입니다.')+' 정답은 '+CIRC[q.ans]+'입니다.')+'</p>';
+  if(!ok&&pk!=null){const w=q.opts[pk].why||q.opts[pk].ex;if(w)h+='<div class="fbi"><h4>오답 이유</h4><p>내가 고른 '+CIRC[pk]+': '+w+'</p></div>';}
+  const exs=q.opts.map((op,i)=>op.ex?'<li><span>'+CIRC[i]+'</span><span>'+op.ex+'</span></li>':'').join('');
+  if(q.sol||exs)h+='<div class="fbi"><h4>해설</h4>'+(q.sol?'<p>'+q.sol+'</p>':'')+(exs?'<ul class="exs">'+exs+'</ul>':'')+'</div>';
+  if(c.memo)h+='<div class="fbi memo"><h4>외울 것 · '+c.title+'</h4><p>'+c.memo+'</p></div>';
+  h+='<p class="lk"><a href="'+noteURL(q.note,c.anchor)+'" target="_blank" rel="noopener">강의노트 「'+n.t+'」에서 이 개념 보기 ↗</a></p></section>';
+  return h;
+}
+const bar=(lab,c,n)=>'<div class="brow"><span>'+lab+'</span><span class="bbar"><i style="width:'+pc(c,n)+'%"></i></span><b>'+c+' / '+n+'</b>'+(n-c?'<em>오답 '+(n-c)+'</em>':'<em></em>')+'</div>';
+
+/* ---------- 상태와 이동 ---------- */
+let V={name:'home'},P=null,X=null,TICK=null,MODAL=null;
+let render=function(){document.getElementById('app').innerHTML=VIEW[V.name]()+(MODAL?'<div class="modal" role="dialog" aria-modal="true"><div class="mbox"><h3>'+MODAL.t+'</h3><p>'+MODAL.m+'</p><div class="row"><button class="btn ghost" data-a="m-no">'+(MODAL.n||'취소')+'</button><button class="btn" data-a="m-yes">'+MODAL.y+'</button></div></div></div>':'');};
+function go(name,arg){V={name,arg};render();window.scrollTo(0,0);}
+const _render=render;render=function(){_render();fxHeat();};
+function ask(o){MODAL=o;render();}
+
+/* ---------- 연습 ---------- */
+/* 초고속 기준(초): 25문제 40분에서 개념 40초, 적용 80초로 나눠 쓴다고 보고 그 절반 안에 맞히면 초고속 */
+const FAST={C:20,A:40};
+function startRun(p){P=Object.assign({res:[],pick:null,ctx:{},ret:{name:'home'}},p);P.q=P.next();if(!P.q){go('home');return;}P.t0=performance.now();go('run');}
+const kindFor=id=>(hasKind(id,'A')&&Math.random()<0.5)?'A':'C';
+function runNote(id){startRun({title:NOTE[id].t,more:()=>P.res.length<10,next:()=>makeQ(id,kindFor(id),P.ctx),again:()=>runNote(id)});}
+function weakNote(){let tot=0;const w=NOTES.map(n=>{const s=DB.notes[n.id]||{n:0,c:0},a=(s.c+1)/(s.n+2),v=(1-a)*(1-a)+0.02;tot+=v;return v;});let r=Math.random()*tot;for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return NOTES[i].id;}return NOTES[0].id;}
+function runWeak(){startRun({title:'약점 집중',more:()=>P.res.length<10,next:()=>{const id=weakNote();return makeQ(id,kindFor(id),P.ctx);},again:runWeak});}
+function runC10(){const list=buildC10();startRun({title:'개념 10 연습',list,c10:true,more:()=>P.list.length>0,next:()=>P.list.shift(),
+  onAns:(q,ok)=>{if(!ok)P.list.push(remake(q.mk,q.cid,P.ctx));},again:runC10});}
+/* 오답 카드 다시 풀기: 같은 개념의 새 문제 */
+function runCards(t,cards,title){const list=cards.map(c=>({c,q:remake(c.q.mk,c.q.cid,{})}));
+  startRun({title,list,nofix:true,ret:{name:'report',arg:t.no},more:()=>P.list.length>0,next:()=>{const it=P.list.shift();P.cur=it;return it.q;},
+    onAns:(q,ok)=>{if(ok){P.cur.c.res=true;if(DB.unres[q.cid])delete DB.unres[q.cid];}}});}
+function runFix(){const prev=P,cs=[];prev.res.forEach(r=>{if(!r.ok&&!cs.some(x=>x.cid===r.q.cid))cs.push(r.q);});
+  const list=cs.map(q=>remake(q.mk,q.cid,{}));startRun({title:prev.title+' · 틀린 개념 다시',list,ret:prev.ret,more:()=>P.list.length>0,next:()=>P.list.shift(),again:prev.again});}
+
+/* ---------- 시험 ---------- */
+function startExam(){const T=buildTest(DB.unres);X={no:DB.tests.length+1,qs:T.qs,alloc:T.alloc,picks:T.qs.map(()=>null),flags:T.qs.map(()=>false),i:0,t0:Date.now(),limit:2400,omr:window.innerWidth>=900};
+  clearInterval(TICK);TICK=setInterval(tick,1000);go('exam');}
+const leftSec=()=>Math.max(0,X.limit-Math.floor((Date.now()-X.t0)/1000));
+const leftTxt=()=>{const s=leftSec();return two(Math.floor(s/60))+':'+two(s%60);};
+function tick(){if(!X||V.name!=='exam'){clearInterval(TICK);return;}const el=document.getElementById('tm');if(el){el.textContent=leftTxt();el.classList.toggle('low',leftSec()<300);}if(leftSec()<=0)submitExam();}
+function submitExam(){
+  clearInterval(TICK);MODAL=null;const sec=Math.min(X.limit,Math.floor((Date.now()-X.t0)/1000)),items=[],cards=[];let okN=0;
+  X.qs.forEach((q,i)=>{const pk=X.picks[i],ok=pk===q.ans,was=!!DB.unres[q.cid],it={note:q.note,cid:q.cid,kind:q.kind,fmt:q.fmt,ok};
+    if(ok){okN++;if(was){it.ovc=true;delete DB.unres[q.cid];}}else{if(was)it.rep=true;DB.unres[q.cid]={t:X.no};}
+    record(q,ok);items.push(it);
+    if(!ok||X.flags[i])cards.push({i,q:slim(q),pick:pk,ok,flag:X.flags[i],rep:!!it.rep,res:false});});
+  const t={no:X.no,at:Date.now(),sec,ok:okN,score:okN*4,alloc:X.alloc,items,cards};DB.tests.push(t);save();X=null;go('report',t.no);
+}
+
+/* ---------- 화면 ---------- */
+const VIEW={};
+VIEW.home=function(){
+  const ts=DB.tests;
+  let h='<header class="cover"><p class="cv-k">고등학교 인공지능 기초 · Ⅰ~Ⅲ단원</p><h1>인공지능 기초 <span class="circ">무제한'+MK_COVER+'</span> 문제</h1>'+
+    '<dl class="cv-meta"><div><dt>범위</dt><dd>강의노트 20개 (Ⅱ-2 인공신경망과 딥러닝 단원 제외)</dd></div><div><dt>문제</dt><dd>5지선다 · 풀 때마다 새로 출제 · 바로 채점과 해설</dd></div><div><dt>시험</dt><dd>25문항 · 40분 · 문항당 4점 · 개념 10 + 적용 15</dd></div></dl></header>';
+  h+='<section class="modes"><button class="mode main" data-a="exam"><b>'+(ts.length+1)+'번째 시험 보기</b><small>내신 형식 25문항 40분. 끝나면 오답 카드와 「'+(ts.length+1)+'번째 시험 오답」 리포트가 만들어집니다.</small></button>'+
+    '<button class="mode" data-a="c10"><b>개념 10 연습</b><small>시험과 같은 단원 비율로 개념 문제 10개. 틀린 개념은 다 맞힐 때까지 다시 나옵니다.</small></button>'+
+    '<button class="mode" data-a="weak"><b>약점 집중</b><small>정답률이 낮은 노트 위주로 10문제를 자동으로 냅니다.</small></button></section>';
+  h+='<section class="sec"><h2>오답 보관함</h2>';
+  if(!ts.length)h+='<p class="empty">아직 본 시험이 없습니다. 시험을 보면 「1번째 시험 오답」부터 차례로 쌓입니다.</p>';
+  else h+='<ul class="arch">'+ts.slice().reverse().map(t=>{const w=tcards(t).filter(c=>!c.ok),r=w.filter(c=>c.res).length;
+    return '<li><button data-a="report" data-no="'+t.no+'"><b>'+t.no+'번째 시험 오답</b><span>'+fmtDate(t.at)+'</span><span class="sc">'+t.score+'점</span><span>'+(w.length?'해결 '+r+' / '+w.length:'오답 없음')+'</span></button></li>';}).join('')+'</ul>';
+  h+='</section><section class="sec"><h2>노트 연습</h2><p class="hint">노트를 고르면 10문제씩 풀고 문제마다 바로 채점합니다. 같은 개념을 3번 연달아 맞히면 익힌 개념으로 셉니다.</p>';
+  GROUPS.forEach(g=>{h+='<h3><span>'+g.code+'</span> '+g.name+'</h3><ul class="notes">'+NOTES.filter(n=>n.g===g.id).map(n=>{const s=DB.notes[n.id]||{n:0,c:0},cs=Object.keys(CON).filter(c=>CON[c].note===n.id&&!CON[c].off&&(SET.ref||!CON[c].ref)),dn=cs.filter(c=>DB.con[c]&&DB.con[c].s>=3).length;
+    return '<li><button data-a="note" data-id="'+n.id+'"><span class="nt">'+n.t+'</span><span class="nb"><i style="width:'+pc(s.c,s.n)+'%"></i></span><span class="np">'+(s.n?'정답률 '+pc(s.c,s.n)+'% · '+s.n+'문제':'아직 안 풂')+'</span><span class="nd">익힌 개념 '+dn+' / '+cs.length+'</span></button></li>';}).join('')+'</ul>';});
+  h+='</section><footer class="foot"><p>문제는 <a href="'+encodeURI(SITE.replace('인공지능기초/',''))+'" target="_blank" rel="noopener">luminousky.com의 컴퓨터 과학 강의노트</a> 본문 내용을 바탕으로 새로 만든 것입니다. 학교 프린트나 교과서와 용어가 다를 수 있습니다.</p><p>기록은 이 브라우저에만 저장됩니다.'+(MEM?' 지금은 저장소를 쓸 수 없어 이 화면을 닫으면 기록이 사라집니다.':'')+'</p><button class="btn ghost sm" data-a="cfg">설정</button></footer>';
+  return h;
+};
+VIEW.run=function(){
+  const done=P.res.length,ans=P.pick!=null,no=ans?done:done+1;
+  let h='<div class="bar"><button class="lnk" data-a="quit">그만하기</button><b>'+P.title+'</b>'+(STK>=2?'<span class="stk'+(STK>=10?' l3':STK>=5?' l2':'')+(FX.stamping?' wait':'')+(ans&&P.res[done-1].ok&&!fxOn()?' pop':'')+'">정답 행진 '+STK+'</span>':'')+'<span class="pg">'+(P.list?(ans?'남은 문제 '+P.list.length:'남은 문제 '+(P.list.length+1)):no+' / 10')+'</span></div><div class="sheet">'+qHTML(P.q,{no,pick:P.pick,show:ans});
+  if(ans)h+=fbHTML(P.q,P.pick)+'<div class="row"><button class="btn" data-a="next">'+(P.more()?'다음 문제':'결과 보기')+'</button></div>';
+  return h+'</div>';
+};
+VIEW.sum=function(){
+  const r=P.res,ok=r.filter(x=>x.ok).length,cs=[];r.forEach(x=>{if(!x.ok&&cs.indexOf(x.q.cid)<0)cs.push(x.q.cid);});
+  let h='<div class="bar"><button class="lnk" data-a="back">'+(P.ret.name==='report'?'리포트로':'처음으로')+'</button><b>'+P.title+'</b><span class="pg">결과</span></div><div class="sheet"><p class="score">'+ok+'<small> / '+r.length+'문제 정답</small></p>';
+  h+='<p class="cmp">지금 정답 행진 '+STK+'문제 · 최고 기록 '+(DB.best||0)+'문제</p>';
+  if(P.c10&&!P.list.length)h+='<p class="lead">개념 10개를 모두 맞혔습니다. 도중에 틀린 개념은 '+cs.length+'개였습니다.</p>';
+  if(cs.length)h+='<h3 class="h">틀린 문제에서 외울 것</h3><ul class="memos">'+cs.map(c=>'<li><b>'+CON[c].title+'</b><p>'+CON[c].memo+'</p><a href="'+noteURL(CON[c].note,CON[c].anchor)+'" target="_blank" rel="noopener">강의노트 「'+NOTE[CON[c].note].t+'」에서 보기 ↗</a></li>').join('')+'</ul>';
+  else h+='<p class="lead">틀린 문제가 없습니다.</p>';
+  const fx2=cs.length&&!P.c10&&!P.nofix;h+='<div class="row">'+(fx2?'<button class="btn" data-a="fix">틀린 개념 다시 풀기</button>':'')+(P.again?'<button class="btn'+(fx2?' ghost':'')+'" data-a="again">한 세트 더</button>':'')+'<button class="btn ghost" data-a="back">'+(P.ret.name==='report'?'리포트로 돌아가기':'처음으로')+'</button></div></div>';
+  return h;
+};
+VIEW.exam=function(){
+  const q=X.qs[X.i],n=X.qs.length,mk=X.picks.filter(p=>p!=null).length;
+  let h='<div class="bar ex"><b>'+X.no+'번째 시험</b><span id="tm" class="tm'+(leftSec()<300?' low':'')+'">'+leftTxt()+'</span><span class="pg">표기 '+mk+' / '+n+'</span><button class="btn ghost sm" data-a="omr">'+(X.omr?'답안지 접기':'답안지 펴기')+'</button><button class="btn sm" data-a="submit">제출</button></div>';
+  h+='<div class="exw'+(X.omr?' two':'')+'"><div class="sheet">'+qHTML(q,{no:X.i+1,pick:X.picks[X.i],pts:4,act:'mark'})+
+    '<div class="row sp"><label class="flag"><input type="checkbox" id="fl" data-c="flag"'+(X.flags[X.i]?' checked':'')+'> 확신 없음 (맞혀도 복기 목록에 넣기)</label><span class="nav"><button class="btn ghost" data-a="prev"'+(X.i===0?' disabled':'')+'>이전</button><button class="btn" data-a="nextq"'+(X.i===n-1?' disabled':'')+'>다음</button></span></div></div>';
+  if(X.omr)h+='<aside class="omr" aria-label="답안지"><div class="omr-h">답 안 지</div><ol>'+X.qs.map((_,i)=>'<li class="'+(i===X.i?'cur':'')+(X.flags[i]?' fl':'')+'"><button class="qn" data-a="goq" data-i="'+i+'">'+(i+1)+'</button><span class="bs">'+[0,1,2,3,4].map(k=>'<button class="b'+(X.picks[i]===k?' on':'')+'" data-a="omrmark" data-q="'+i+'" data-i="'+k+'" aria-label="'+(i+1)+'번 '+(k+1)+'">'+(k+1)+'</button>').join('')+'</span></li>').join('')+'</ol></aside>';
+  return h+'</div>';
+};
+VIEW.report=function(){
+  const t=DB.tests.find(x=>x.no===V.arg);if(!t)return VIEW.home();
+  const offN=t.items.filter(x=>gone(x)).length,it=t.items.filter(x=>!gone(x)),cnt=f=>{const a=it.filter(f);return [a.filter(x=>x.ok).length,a.length];},cc=cnt(x=>x.kind==='C'),ca=cnt(x=>x.kind==='A');
+  const cds=tcards(t),wrong=cds.filter(c=>!c.ok),soft=cds.filter(c=>c.ok),left=wrong.filter(c=>!c.res);
+  let h='<div class="bar"><button class="lnk" data-a="home">처음으로</button><b>'+t.no+'번째 시험 오답</b><span class="pg">'+fmtDate(t.at)+'</span></div><div class="sheet rp">';
+  h+='<div class="rp-top"><p class="score">'+t.score+'<small>점</small></p><dl class="kv"><div><dt>맞힌 문항</dt><dd>'+t.ok+' / '+t.items.length+'</dd></div><div><dt>개념</dt><dd>'+cc[0]+' / '+cc[1]+'</dd></div><div><dt>적용</dt><dd>'+ca[0]+' / '+ca[1]+'</dd></div><div><dt>걸린 시간</dt><dd>'+fmtSec(t.sec)+'</dd></div></dl></div>';
+  const gs=GROUPS.map(g=>({g,r:cnt(x=>NOTE[x.note].g===g.id)})).filter(x=>x.r[1]),fs=Object.keys(FMT).map(f=>({f,r:cnt(x=>x.fmt===f)})).filter(x=>x.r[1]);
+  const worst=a=>{let c=a.filter(x=>x.r[1]-x.r[0]>0);const big=c.filter(x=>x.r[1]>=2);if(big.length)c=big;return c.sort((p,q)=>(p.r[0]/p.r[1])-(q.r[0]/q.r[1])||q.r[1]-p.r[1])[0];};
+  const wg=worst(gs),wf=worst(fs);
+  h+='<p class="lead">'+(wg?'<b>'+wg.g.code+' '+wg.g.name+'</b>('+wg.r[1]+'문항 중 '+(wg.r[1]-wg.r[0])+'문항 오답)과 <b>'+FMT[wf.f]+'</b> 유형('+wf.r[1]+'문항 중 '+(wf.r[1]-wf.r[0])+'문항 오답)에서 가장 약했습니다.'+(cc[0]<cc[1]?' 개념 문제를 '+(cc[1]-cc[0])+'개 놓쳤으니 아래 개념 카드부터 복기하세요.':' 개념 문제는 모두 맞혔습니다.'):(offN?'지금 범위에 남은 문항은 모두 맞혔습니다.':'모든 문항을 맞혔습니다.'))+'</p>';
+  if(offN)h+='<p class="cmp">이 시험에는 지금은 범위에서 뺀 문항이 '+offN+'개 들어 있었습니다. 점수는 그대로 두고, 그 문항은 아래 분석과 오답 카드에서 뺐습니다.</p>';
+  const pv=DB.tests.find(x=>x.no===t.no-1);
+  if(pv){const pc2=pv.items.filter(x=>x.kind==='C'&&x.ok).length,d=t.score-pv.score;h+='<p class="cmp">직전 시험('+pv.no+'번째)보다 점수가 '+(d===0?'같습니다':Math.abs(d)+'점 '+(d>0?'올랐습니다':'내렸습니다'))+'. 개념 문제는 '+pc2+'개에서 '+cc[0]+'개로 바뀌었습니다.</p>';}
+  const ov=it.filter(x=>x.ovc&&CON[x.cid]);if(ov.length)h+='<p class="cmp">이번에 극복한 개념: '+ov.map(x=>CON[x.cid].title).join(', ')+'</p>';
+  h+='<h3 class="h">단원 묶음별</h3>'+gs.map(x=>bar(x.g.code+' '+x.g.name,x.r[0],x.r[1])).join('')+'<h3 class="h">유형별</h3>'+bar('개념 문제',cc[0],cc[1])+bar('적용 문제',ca[0],ca[1])+fs.map(x=>bar(FMT[x.f],x.r[0],x.r[1])).join('');
+  const nn={};it.forEach(x=>{if(!x.ok)nn[x.note]=(nn[x.note]||0)+1;});const wn=Object.keys(nn).sort((a,b)=>nn[b]-nn[a]).slice(0,3);
+  if(wn.length)h+='<h3 class="h">가장 약한 노트</h3><ul class="wn">'+wn.map(id=>'<li><span>'+NOTE[id].t+' · 오답 '+nn[id]+'문항</span><span><a href="'+noteURL(id,'')+'" target="_blank" rel="noopener">강의노트 ↗</a> <button class="lnk" data-a="note" data-id="'+id+'">이 노트 연습</button></span></li>').join('')+'</ul>';
+  const card=c=>{const q=c.q,con=CON[q.cid]||{};return '<details class="card"><summary><span class="cno">'+(c.i+1)+'번</span><span class="chip">'+KIND[q.kind]+'</span><span class="ct">'+NOTE[q.note].t+' · '+(con.title||'')+'</span>'+(c.rep?'<span class="chip rep">반복 오답</span>':'')+(c.ok?'<span class="chip">맞혔지만 확신 없음</span>':(c.res?'<span class="chip done">해결</span>':''))+'</summary><div class="cbody">'+qHTML(q,{no:c.i+1,pick:c.pick,show:true,inert:true})+fbHTML(q,c.pick)+(!c.ok&&!c.res?'<div class="row"><button class="btn" data-a="card" data-no="'+t.no+'" data-i="'+c.i+'">확인 문제 풀기</button><span class="hint">같은 개념을 새 문제로 풉니다. 맞히면 해결로 바뀝니다.</span></div>':'')+'</div></details>';};
+  const ord=wrong.filter(c=>c.q.kind==='C').concat(wrong.filter(c=>c.q.kind==='A'));
+  h+='<h3 class="h">오답 카드 '+wrong.length+'장'+(wrong.length?' · 해결 '+(wrong.length-left.length)+' / '+wrong.length:'')+'</h3>'+(ord.length?ord.map(card).join(''):'<p class="empty">틀린 문항이 없습니다.</p>');
+  if(soft.length)h+='<h3 class="h">확신 없이 맞힌 문항 '+soft.length+'장</h3>'+soft.map(card).join('');
+  h+='<div class="row">'+(left.length?'<button class="btn" data-a="retry" data-no="'+t.no+'">남은 오답 '+left.length+'개 다시 풀기</button>':'')+'<button class="btn'+(left.length?' ghost':'')+'" data-a="exam">'+(DB.tests.length+1)+'번째 시험 보기</button><button class="btn ghost" data-a="home">처음으로</button></div></div>';
+  return h;
+};
+VIEW.cfg=function(){
+  const al=curAlloc();
+  let h='<div class="bar"><button class="lnk" data-a="home">처음으로</button><b>설정</b><span class="pg"></span></div><div class="sheet cfg"><h3 class="h">출제 범위</h3><label class="ck"><input type="checkbox" id="c-ref" data-c="ref"'+(SET.ref?' checked':'')+'> 강의노트에서 참고·심화로 표시된 내용도 출제하기 <small>전건 긍정과 논리 표현, Wumpus World, 추천 시스템, 반정형 데이터, 적대적 공격, 평가 함수의 방향</small></label>';
+  h+='<h3 class="h">시험 문항 배분</h3><div class="tw"><table class="tb al"><thead><tr><th>단원 묶음</th><th>개념</th><th>적용</th></tr></thead><tbody>'+GROUPS.map(g=>'<tr><th>'+g.code+' '+g.name+'</th><td><input type="number" min="0" max="15" id="al-'+g.id+'-0" value="'+al[g.id][0]+'" aria-label="'+g.code+' 개념 문항 수"></td><td><input type="number" min="0" max="15" id="al-'+g.id+'-1" value="'+al[g.id][1]+'" aria-label="'+g.code+' 적용 문항 수"></td></tr>').join('')+'</tbody></table></div>';
+  h+='<p class="hint" id="al-msg">합계가 25문항이 되도록 정하세요. 기본값은 개념 10, 적용 15입니다.</p><div class="row"><button class="btn" data-a="al-save">배분 저장</button><button class="btn ghost" data-a="al-reset">기본값으로</button></div>';
+  h+='<label class="ck"><input type="checkbox" id="c-vary" data-c="vary"'+(SET.vary?' checked':'')+'> 시험마다 Ⅰ-2, Ⅱ-1, Ⅲ-2 사이에서 적용 문항 하나가 오가게 하기 <small>배분을 직접 고쳐 저장하면 이 변동은 적용되지 않습니다.</small></label>';
+  h+='<h3 class="h">연출</h3><label class="ck"><input type="checkbox" id="c-fx" data-c="fx"'+(SET.fx!==false?' checked':'')+'> 정답 행진 불길, 떨림, 문제 넘김 연출 켜기 <small>연습에서 2문제 이상 연달아 맞히면 정답 행진 도장이 찍히고 화면 빈 곳에 불이 붙습니다. 이어질수록 불이 거세지고 화면이 떨리며, 행진 중에 맞힌 문제는 종이가 아래부터 타면서 넘어갑니다. 틀리면 빨간 펜이 그어지며 화면이 흔들립니다. 개념 문제는 20초, 적용 문제는 40초 안에 맞히면 도장 아래에 ‘초고속!’이 붙고, 정답 행진이 10의 배수에 닿으면 칭찬이 붙습니다. 시험 중에는 채점하지 않으므로 불길이 나오지 않습니다.'+(RM?' 기기에서 동작 줄이기를 켜 두어 지금은 연출이 꺼져 있습니다.':'')+'</small></label>';
+  h+='<h3 class="h">기록</h3><p class="hint">시험 '+DB.tests.length+'회, 노트 연습 기록이 이 브라우저에 저장되어 있습니다.</p><div class="row"><button class="btn ghost" data-a="wipe">기록 모두 지우기</button></div></div>';
+  return h;
+};
+
+/* ---------- 동작 ---------- */
+const ACT={
+  home:()=>go('home'),cfg:()=>go('cfg'),
+  note:el=>runNote(el.dataset.id),weak:runWeak,c10:runC10,
+  exam:()=>ask({t:(DB.tests.length+1)+'번째 시험',m:'25문항, 제한 시간 40분입니다. 시작하면 바로 시간이 흐르고, 시험 중에는 채점과 해설이 나오지 않습니다.',y:'시험 시작',go:startExam}),
+  pick:el=>{if(P.pick!=null)return;const i=+el.dataset.i,ok=i===P.q.ans,prev=STK,fast=ok&&P.t0!=null&&(performance.now()-P.t0)/1000<=(FAST[P.q.kind]||FAST.C);P.pick=i;record(P.q,ok);P.res.push({q:P.q,pick:i,ok});if(P.onAns)P.onAns(P.q,ok);
+    if(ok){STK++;if(STK>(DB.best||0))DB.best=STK;}else STK=0;save();render();FX.hold=630;fxAnswer(ok,prev,fast);
+    /* 채점 표시와 도장을 먼저 보여 준 뒤에 해설 쪽으로 화면을 내린다 */
+    const q0=P.q,fx=fxOn();setTimeout(()=>{if(V.name!=='run'||P.q!==q0||BUSY)return;const f=document.querySelector('.fb');if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest',behavior:fx?'smooth':'auto'});},fx?(ok?(STK>=2?FX.hold+50:140):520):0);},
+  next:()=>{const f=()=>{if(!P.more()){go('sum');return;}P.q=P.next();P.pick=null;P.t0=performance.now();render();window.scrollTo(0,0);};if(STK>=2&&P.res.length&&P.res[P.res.length-1].ok)burn(f);else swap(f,1);},
+  quit:()=>{if(P.res.length)go('sum');else go(P.ret.name,P.ret.arg);},
+  back:()=>go(P.ret.name,P.ret.arg),again:()=>P.again(),fix:runFix,
+  mark:el=>{const i=+el.dataset.i;X.picks[X.i]=X.picks[X.i]===i?null:i;render();},
+  omrmark:el=>{const q=+el.dataset.q,i=+el.dataset.i;X.picks[q]=X.picks[q]===i?null:i;X.i=q;render();},
+  goq:el=>{const i=+el.dataset.i;if(i===X.i)return;swap(()=>{X.i=i;render();},i<X.i?-1:1);},prev:()=>{if(X.i>0)swap(()=>{X.i--;render();window.scrollTo(0,0);},-1);},nextq:()=>{if(X.i<X.qs.length-1)swap(()=>{X.i++;render();window.scrollTo(0,0);},1);},
+  omr:()=>{X.omr=!X.omr;render();},
+  submit:()=>{const n=X.picks.filter(p=>p==null).length;ask({t:'시험 제출',m:n?'아직 표기하지 않은 문항이 '+n+'개 있습니다. 그래도 제출할까요?':'제출하면 바로 채점합니다.',y:'제출',n:'계속 풀기',go:submitExam});},
+  report:el=>go('report',+el.dataset.no),
+  card:el=>{const t=DB.tests.find(x=>x.no===+el.dataset.no),c=t.cards.find(x=>x.i===+el.dataset.i);runCards(t,[c],t.no+'번째 시험 오답 · 확인 문제');},
+  retry:el=>{const t=DB.tests.find(x=>x.no===+el.dataset.no);runCards(t,tcards(t).filter(c=>!c.ok&&!c.res),t.no+'번째 시험 오답 다시 풀기');},
+  'al-save':()=>{const a={};let tot=0,c=0,bad=false;GROUPS.forEach(g=>{a[g.id]=[0,1].map(k=>{const v=+document.getElementById('al-'+g.id+'-'+k).value;if(!Number.isInteger(v)||v<0||v>15)bad=true;tot+=v;if(k===0)c+=v;return v;});});
+    const m=document.getElementById('al-msg');if(bad||tot!==25){m.textContent='지금 합계는 '+tot+'문항입니다. 각 칸에 0~15의 정수를 넣어 합계를 25문항으로 맞춰 주세요.';m.classList.add('err');return;}
+    const same=GROUPS.every(g=>a[g.id][0]===DEF_ALLOC[g.id][0]&&a[g.id][1]===DEF_ALLOC[g.id][1]);SET.alloc=same?null:a;save();m.classList.remove('err');m.textContent='저장했습니다. 다음 시험부터 개념 '+c+'문항, 적용 '+(25-c)+'문항으로 냅니다.';},
+  'al-reset':()=>{SET.alloc=null;save();render();},
+  wipe:()=>ask({t:'기록 모두 지우기',m:'시험 '+DB.tests.length+'회의 오답 보관함과 노트 연습 기록이 모두 사라집니다. 되돌릴 수 없습니다.',y:'모두 지우기',go:()=>{const s=DB.set;DB=blankDB();DB.set=s;SET=s;STK=0;save();go('home');}}),
+  'm-yes':()=>{const f=MODAL.go;MODAL=null;f();},'m-no':()=>{MODAL=null;render();}
+};
+document.addEventListener('click',e=>{if(BUSY)return;const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=ACT[el.dataset.a];if(f)f(el);});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.c;if(!k)return;
+  if(k==='flag'){X.flags[X.i]=e.target.checked;render();}else if(k==='ref'||k==='vary'||k==='fx'){SET[k]=e.target.checked;save();fxHeat();}});
+document.addEventListener('keydown',e=>{if(BUSY||MODAL||e.target.tagName==='INPUT')return;const d='12345'.indexOf(e.key);
+  if(V.name==='run'){if(d>=0&&P.pick==null){ACT.pick({dataset:{i:d}});}else if(e.key==='Enter'&&P.pick!=null){e.preventDefault();ACT.next();}}
+  else if(V.name==='exam'){if(d>=0)ACT.mark({dataset:{i:d}});else if(e.key==='ArrowRight')ACT.nextq();else if(e.key==='ArrowLeft')ACT.prev();}});
+/* 새 판이 게시되어 화면이 바뀌어도 보던 시험은 이어지게 한다 */
+function boot(d){if(d&&d.X&&d.X.qs&&d.X.qs.length){X=d.X;clearInterval(TICK);TICK=setInterval(tick,1000);V={name:'exam'};}render();}
+const HOT=window.claude&&window.claude.hot;
+try{if(HOT&&HOT.snapshot)HOT.snapshot(()=>(X?{X:X}:{}));}catch(e){}
+if(HOT&&HOT.ready)HOT.ready(boot);else boot((HOT&&HOT.data)||{});
+
+</script>
+</body>
+</html>
